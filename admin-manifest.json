@@ -1,0 +1,18 @@
+{
+  "name": "JEE Tracker Admin",
+  "short_name": "JEE Admin",
+  "description": "Standalone Admin Panel for JEE Tracker",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0B1630",
+  "theme_color": "#0B1630",
+  "icons": [
+    {
+      "src": "admin-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
