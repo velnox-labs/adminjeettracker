@@ -37,7 +37,8 @@ module.exports = async function handler(req, res) {
     return res.status(403).json({ error: 'Forbidden: admin token required' });
   }
 
-  const { subscriptions, title, body, url } = req.body || {};
+  const rawBody = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
+  const { subscriptions, title, body, url } = rawBody;
   if (!Array.isArray(subscriptions) || !subscriptions.length) {
     return res.status(200).json({ sent: 0, failed: 0, expired: [] });
   }
@@ -68,4 +69,3 @@ module.exports = async function handler(req, res) {
 
   return res.status(200).json({ sent, failed, expired });
 };
-```
