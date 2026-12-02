@@ -336,12 +336,13 @@ async function load(){const[u,l,g,rv]=await Promise.all([db.collection('users').
  S.users={};u.forEach(x=>S.users[x.id]=x.data());S.lb=l.docs.map(x=>({id:x.id,...x.data()}));S.groups=g.docs.map(x=>({id:x.id,...x.data()}));S.reviews=rv.docs.map(x=>({id:x.id,...x.data()}))}
 const REVIEW_FEATURES=[['home','Home & Dashboard'],['chapters','Chapters & Syllabus'],['timetable','Timetable & Planner'],['timer','Study Timer'],['practice','Practice Tracker'],['tests','Mock Tests'],['revision','Spaced Revision'],['board','Leaderboard & Groups'],['design','Design & Speed']];
 const isCurWeekLb=x=>{const w=weekStart(),ws=new Date(w+'T00:00:00').getTime();return x.week===w||(!x.week&&Number(x.updated)>=ws)};
-const isOnlineNow=u=>{const p=S.presence[u];return !!(p&&p.online!==false&&(Date.now()-Number(p.lastPing||0))<180000)};
-const isStudyingNow=u=>{const p=S.presence[u];if(p&&p.studying&&(Date.now()-Number(p.lastPing||0))<240000)return true;const lb=S.lb.find(x=>x.id===u);return !!(lb&&(Number(lb.live)||0)>Date.now()-270000)};
-const onlineList=()=>{const map={};Object.values(S.presence).forEach(p=>{if(p&&((p.online!==false&&(Date.now()-Number(p.lastPing||0))<180000)||(p.studying&&(Date.now()-Number(p.lastPing||0))<240000)))map[p.uid]=p});
- S.lb.forEach(x=>{if((Number(x.live)||0)>Date.now()-270000&&!map[x.id])map[x.id]={uid:x.id,name:x.name,online:true,view:'timer',studying:true,timerMode:'',device:'—',mode:'—',lastPing:Number(x.live)}});
- return Object.values(map).sort((a,b)=>(b.studying?1:0)-(a.studying?1:0)||(b.lastPing||0)-(a.lastPing||0))};
-const studyingCount=()=>onlineList().filter(p=>p.studying).length;
+const isStudyingNow=u=>{const p=S.presence[u];if(p&&p.studying&&(Date.now()-Number(p.lastPing||0))<120000)return true;const lb=S.lb.find(x=>x.id===u);return !!(lb&&(Number(lb.live)||0)>Date.now()-240000)};
+const isOnlineNow=u=>{const p=S.presence[u];return !!(p&&p.online===true&&(Date.now()-Number(p.lastPing||0))<55000)};
+const studyingList=()=>{const map={};
+ Object.values(S.presence).forEach(p=>{if(p&&p.studying&&(Date.now()-Number(p.lastPing||0))<120000)map[p.uid]=p});
+ S.lb.forEach(x=>{if((Number(x.live)||0)>Date.now()-240000&&!map[x.id])map[x.id]={uid:x.id,name:x.name,online:true,view:'timer',studying:true,timerMode:'',device:'—',mode:'—',lastPing:Number(x.live)}});
+ return Object.values(map).sort((a,b)=>(b.lastPing||0)-(a.lastPing||0))};
+const browsingOnlineList=()=>Object.values(S.presence).filter(p=>p&&p.online===true&&!isStudyingNow(p.uid)&&(Date.now()-Number(p.lastPing||0))<55000).sort((a,b)=>(b.lastPing||0)-(a.lastPing||0));
 const agoTxt=ms=>{const s=Math.max(0,Math.round((Date.now()-ms)/1000));return s<15?'just now':s<60?s+'s ago':Math.floor(s/60)+'m ago'};
 const unread=()=>S.notices.filter(n=>!n.aRead).length;
 const unreadReq=()=>S.requests.filter(r=>!r.aRead||r.status==='Pending').length;
@@ -374,7 +375,7 @@ function overview(v){const all=Object.entries(S.users).map(([u,d])=>({u,d,n:nm(u
  instList.forEach(r=>{devInst[r.ai.device]=(devInst[r.ai.device]||0)+1});
  const flags=auditFlags();
  v.innerHTML=`<div class="hero"><div class="row"><h2 class="sp">Platform Overview</h2><button class="s" id="ovCmp" style="background:rgba(255,255,255,.16);color:#fff;border:0">Compare 2</button><button class="s" id="ovBak" style="background:rgba(255,255,255,.16);color:#fff;border:0">Backup All JSON</button></div><p>Live pulse across ${all.length} students, ${S.groups.length} groups, and ${S.lb.filter(isCurWeekLb).length} ranked this week.</p>
-  <div class="chips"><span style="background:rgba(34,197,94,.28);color:#a7f3d0"><i class="on-dot" style="margin-right:6px"></i>${onlineList().length} online now</span><span style="background:rgba(169,192,255,.25);color:#fff">⏱ ${studyingCount()} studying now</span><span>${actT} active today</span><span>${actW} active this week</span><span>${instList.length}/${all.length} installed (${instPctAll}%)</span><span>🔔 ${all.filter(r=>r.d.settings&&r.d.settings.pushSub&&r.d.settings.pushSub.endpoint).length} push enabled</span><span>${inact.length} inactive 3d+</span><span>${unread()} unread notices</span></div></div>
+  <div class="chips"><span style="background:rgba(34,197,94,.28);color:#a7f3d0"><i class="on-dot" style="margin-right:6px"></i>${browsingOnlineList().length} online (browsing)</span><span style="background:rgba(169,192,255,.25);color:#fff">⏱ ${studyingList().length} studying now</span><span>${actT} active today</span><span>${actW} active this week</span><span>${instList.length}/${all.length} installed (${instPctAll}%)</span><span>🔔 ${all.filter(r=>r.d.settings&&r.d.settings.pushSub&&r.d.settings.pushSub.endpoint).length} push enabled</span><span>${inact.length} inactive 3d+</span><span>${unread()} unread notices</span></div></div>
  <div class="card"><div class="tiles">
   <div class="tile"><b>${instPctAll}%</b><span>App installed</span><small>${instList.length}/${all.length} total${trackedN?` · ${instPctTracked}% of ${trackedN} synced`:''}</small></div>
   <div class="tile"><b>${dur(wkMins)}</b><span>Studied this week</span><small>across all students</small></div>
@@ -384,8 +385,12 @@ function overview(v){const all=Object.entries(S.users).map(([u,d])=>({u,d,n:nm(u
   <div class="tile"><b>${totOverRev}</b><span>Overdue revisions</span><small>platform-wide</small></div>
  </div></div>
  <div class="card">
-  <div class="row" style="margin-bottom:10px"><h3 class="sp" style="margin:0"><span class="on-dot" style="margin-right:8px"></span>Online &amp; Studying right now<small>${onlineList().length} online · ${studyingCount()} studying</small></h3>${onlineList().length?'<button class="s p" id="ovOnNudge">Notice online users</button>':''}</div>
-  ${tbl(['Student','Currently on','Status','Device / Mode','Last ping'],onlineList().map(p=>{const d=S.users[p.uid];return `<tr><td>${d?`<a href="#" data-o="${p.uid}" style="color:var(--accent-ink);font-weight:600">${esc(nm(p.uid,d))}</a>`:esc(p.name||p.uid?.slice(0,8)||'—')}</td><td><span class="badge">${esc(p.view||'home')}</span></td><td>${p.studying?`<span class="on-pill"><i class="on-dot"></i>⏱ Studying${p.timerMode?' ('+esc(p.timerMode)+')':''}</span>`:'<span class="on-pill"><i class="on-dot"></i>Online</span>'}</td><td>${esc(p.device||'—')} · ${esc(p.mode||'—')}</td><td class="mut">${agoTxt(p.lastPing)}</td></tr>`}))}
+  <div class="row" style="margin-bottom:10px"><h3 class="sp" style="margin:0"><span class="on-dot" style="margin-right:8px"></span>Online right now (App / Website open)<small>${browsingOnlineList().length} browsing</small></h3>${browsingOnlineList().length?'<button class="s p" id="ovOnNudge">Notice online</button>':''}</div>
+  ${tbl(['Student','Page','Device / Mode','Last ping'],browsingOnlineList().map(p=>{const d=S.users[p.uid];return `<tr><td>${d?`<a href="#" data-o="${p.uid}" style="color:var(--accent-ink);font-weight:600">${esc(nm(p.uid,d))}</a>`:esc(p.name||p.uid?.slice(0,8)||'—')}</td><td><span class="badge">${esc(p.view||'home')}</span></td><td>${esc(p.device||'—')} · ${esc(p.mode||'—')}</td><td class="mut">${agoTxt(p.lastPing)}</td></tr>`}))}
+ </div>
+ <div class="card">
+  <div class="row" style="margin-bottom:10px"><h3 class="sp" style="margin:0">⏱ Studying right now (Timer running)<small>${studyingList().length} studying</small></h3></div>
+  ${tbl(['Student','Timer Mode','Device / Mode','Last ping'],studyingList().map(p=>{const d=S.users[p.uid];return `<tr><td>${d?`<a href="#" data-o="${p.uid}" style="color:var(--accent-ink);font-weight:600">${esc(nm(p.uid,d))}</a>`:esc(p.name||p.uid?.slice(0,8)||'—')}</td><td><span class="badge g">${esc(p.timerMode||'Timer')}</span></td><td>${esc(p.device||'—')} · ${esc(p.mode||'—')}</td><td class="mut">${agoTxt(p.lastPing)}</td></tr>`}))}
  </div>
  <div class="card">
   <div class="row" style="margin-bottom:10px"><h3 class="sp" style="margin:0">App Download &amp; Device Analytics<small>${instList.length} installed · ${brList.length} browser only · ${unkList.length} not synced yet</small></h3>${brList.length?'<button class="s p" id="ovInstNudge">Nudge browser users</button>':''}</div>
@@ -409,7 +414,7 @@ function overview(v){const all=Object.entries(S.users).map(([u,d])=>({u,d,n:nm(u
  v.querySelectorAll('[data-n1]').forEach(b=>b.onclick=()=>sendNotice([b.dataset.n1]));
  if($('#ovNudge'))$('#ovNudge').onclick=()=>sendNotice(needHelp.map(r=>r.u));
  if($('#ovInstNudge'))$('#ovInstNudge').onclick=()=>sendNotice(brList.map(r=>r.u));
- if($('#ovOnNudge'))$('#ovOnNudge').onclick=()=>sendNotice(onlineList().map(p=>p.uid));
+ if($('#ovOnNudge'))$('#ovOnNudge').onclick=()=>sendNotice(browsingOnlineList().map(p=>p.uid));
  $('#ovBak').onclick=exportFullBackupJson;
  $('#ovCmp').onclick=openCompareModal;
  v.querySelectorAll('[data-fixlb]').forEach(b=>b.onclick=async()=>{const[uid,mins]=b.dataset.fixlb.split(':');try{await db.collection('leaderboard').doc(uid).update({weekMinutes:+mins||0,week:weekStart(),updated:Date.now()});await load();toast('Leaderboard fixed to verified mins');render()}catch(e){toast('Failed: '+e.message)}})}
@@ -421,7 +426,7 @@ function students(v){const q=S.q.toLowerCase(),all=Object.entries(S.users).map((
  const keyf={week:r=>-r.s.wk,today:r=>-r.s.td,total:r=>-r.s.tot,streak:r=>-r.s.st,recent:r=>r.s.idle===null?9999:r.s.idle,name:r=>r.n.toLowerCase()}[S.sort];
  let rows=all.filter(r=>!q||r.n.toLowerCase().includes(q)||r.u.toLowerCase().includes(q)||(r.d.settings?.grp?.name||'').toLowerCase().includes(q));
  if(S.flt==='studying')rows=rows.filter(r=>isStudyingNow(r.u));
- else if(S.flt==='online')rows=rows.filter(r=>isOnlineNow(r.u)||isStudyingNow(r.u));
+ else if(S.flt==='online')rows=rows.filter(r=>isOnlineNow(r.u)&&!isStudyingNow(r.u));
  else if(S.flt==='active')rows=rows.filter(r=>r.s.idle===0);
  else if(S.flt==='inactive')rows=rows.filter(r=>r.s.idle===null||r.s.idle>=3);
  else if(S.flt==='lb')rows=rows.filter(r=>r.d.settings&&r.d.settings.lbOn);
@@ -482,7 +487,14 @@ async function sendNotice(uids){if(!uids.length){toast('No students selected');r
  let pushTxt='';
  if(subs.length&&auth.currentUser){try{const tok=await auth.currentUser.getIdToken();
   const pr=await fetch('/api/push',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+tok},body:JSON.stringify({subscriptions:subs,title,body:r[1],url:'/app.html'})});
-  if(pr.ok){const pj=await pr.json();pushTxt=` + ${pj.sent||0} phone push`}}catch(pe){console.warn('Push send skipped',pe)}}
+  const pj=await pr.json().catch(()=>({}));
+  if(pr.ok){
+   pushTxt=` + ${pj.sent||0} phone push`+(pj.failed?` (${pj.failed} failed)`:'');
+   if(Array.isArray(pj.expired)&&pj.expired.length){
+    for(const uid of uids){const ps=S.users[uid]&&S.users[uid].settings&&S.users[uid].settings.pushSub;if(ps&&pj.expired.includes(ps.endpoint))await mutate(uid,x=>setSet(x,'pushSub',null)).catch(()=>{})}
+   }
+  } else { pushTxt=` (Push ${pr.status}: ${pj.error||'API error'})`; }
+ }catch(pe){ pushTxt=' (Push failed: '+(pe.message||'network')+')'; }}
  toast('Notice sent'+pushTxt)}catch(e){toast('Failed: '+e.message)}}
 
 /* ===== One student ===== */
@@ -722,7 +734,7 @@ async function boot(){$('#login').hidden=true;$('#app').hidden=false;$('#v').inn
  unsubPres=db.collection('presence').onSnapshot(s=>{S.presence={};s.docs.forEach(x=>{S.presence[x.id]={uid:x.id,...x.data()}});
   if(!S.open&&(S.tab==='overview'||S.tab==='students')&&!(document.activeElement&&document.activeElement.matches('input,select,textarea')))render();
   else if(S.open&&!(document.activeElement&&document.activeElement.matches('input,select,textarea')))render()},()=>{});
- clearInterval(presTick);presTick=setInterval(()=>{if(!document.hidden&&!S.open&&S.tab==='overview'&&!(document.activeElement&&document.activeElement.matches('input,select,textarea')))render()},30000);
+ clearInterval(presTick);presTick=setInterval(()=>{if(!document.hidden&&!S.open&&(S.tab==='overview'||S.tab==='students')&&!(document.activeElement&&document.activeElement.matches('input,select,textarea')))render()},10000);
  render()}
 auth.onAuthStateChanged(u=>{if(u&&ADMINS.includes((u.email||'').toLowerCase()))boot();else{if(u){$('#le').textContent='This account is not an admin.';auth.signOut()}$('#login').hidden=false;$('#app').hidden=true;unsub&&unsub();unsubReq&&unsubReq();unsubPres&&unsubPres();clearInterval(presTick)}});
 $('#go').onclick=()=>auth.signInWithEmailAndPassword($('#em').value.trim(),$('#pw').value).catch(e=>$('#le').textContent='Sign-in failed: '+e.code);
