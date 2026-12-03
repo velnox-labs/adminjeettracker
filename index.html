@@ -148,7 +148,9 @@ details.card.sec>.sec-body{padding:14px 16px 16px}
 .nrow .npre{font-size:12px;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
 .nrow .nmeta{display:flex;gap:5px;align-items:center;margin-top:5px;flex-wrap:wrap}
 .nchip{font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--paper-2);color:var(--ink-soft)}
-.nchip.g{background:var(--green-tint);color:var(--green)}.nchip.a{background:var(--amber-tint);color:var(--amber)}.nchip.p{background:var(--accent-tint);color:var(--accent-ink)}
+.nchip.g{background:var(--green-tint);color:var(--green)}.nchip.a{background:var(--amber-tint);color:var(--amber)}.nchip.r{background:var(--red-tint);color:var(--red)}.nchip.p{background:var(--accent-tint);color:var(--accent-ink)}
+.rbar{padding:8px 12px;background:var(--paper-2);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.rbar select{padding:5px 10px;font-size:12px;border-radius:999px;width:auto;max-width:100%}
 .nchat{display:flex;flex-direction:column;min-height:0;min-width:0;max-width:100%;overflow:hidden;background:var(--paper)}
 .nchat-hd{padding:11px 12px;background:var(--card);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px;min-width:0;max-width:100%;overflow:hidden}
 .nchat-bd{flex:1;overflow-y:auto;overflow-x:hidden;padding:12px;display:flex;flex-direction:column;gap:8px;min-width:0}
@@ -236,7 +238,7 @@ const ADMINS=['jeettracker@gmail.com'];
 firebase.initializeApp(CFG);const auth=firebase.auth(),db=firebase.firestore();
 
 const $=s=>document.querySelector(s),esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const S={users:{},lb:[],groups:[],notices:[],requests:[],reviews:[],presence:{},tab:'overview',open:null,q:'',sort:'week',flt:'all',nflt:'all',nview:'inbox',nq:'',nopen:null,rflt:'all',sel:new Set(),openDets:{}};
+const S={users:{},lb:[],groups:[],notices:[],requests:[],reviews:[],presence:{},tab:'overview',open:null,q:'',sort:'week',flt:'all',nflt:'all',nview:'inbox',nq:'',nopen:null,rflt:'all',rq:'',ropen:null,sel:new Set(),openDets:{}};
 const JEE_MAIN_ONLY=new Set(['Semiconductor Electronics','Magnetism & Matter']);
 const JEE_ADV_ONLY=new Set(['States of Matter','Hydrogen','s-Block Elements','Environmental Chemistry','Solid State','Surface Chemistry','General Principles of Isolation of Elements','Polymers','Chemistry in Everyday Life']);
 const JEE_DELETED_BOTH=new Set(['Mathematical Reasoning']);
@@ -724,28 +726,74 @@ async function groups(v){const w=weekStart(),ws=new Date(w+'T00:00:00').getTime(
   box.querySelectorAll('[data-u]').forEach(r=>r.onclick=async()=>{if(await sure('Remove member from group?')){await removeUserFromGroup(r.dataset.u,id);await load();render()}})});
  v.querySelectorAll('[data-x]').forEach(b=>b.onclick=async()=>{if(!await sure('Delete this group and all its members?'))return;await deleteGroupById(b.dataset.x);await load();toast('Group deleted');render()})}
 
-/* ===== Requests (feature requests, bug reports, group delete approvals) ===== */
-function requestsView(v){let list=S.requests.slice().sort((a,b)=>(b.updated||0)-(a.updated||0));
- if(S.rflt!=='all')list=list.filter(r=>(r.status||'Pending')===S.rflt);
+/* ===== Requests (WhatsApp-style Inbox for requests, bug reports & group delete approvals) ===== */
+function requestsView(v){
  const sts=['Pending','In Progress','Approved','Resolved','Rejected'];
- const stBadge=s=>s==='Approved'||s==='Resolved'?'g':s==='Rejected'?'r':s==='Pending'?'a':'';
- v.innerHTML=`<div class="card"><div class="row" style="margin-bottom:8px"><h3 class="sp" style="margin:0">Student Requests<small>${S.requests.length} total</small></h3>
-  <div class="seg">${[['all','All'],...sts.map(s=>[s,s])].map(([k,l])=>`<button data-rf="${k}" class="${S.rflt===k?'on':''}">${l}</button>`).join('')}</div></div>
-  <p class="mut" style="margin:0">Update status, chat back with students, and approve or reject Group Deletion requests.</p></div>`+
- (list.map(r=>{const d=S.users[r.uid],st=r.status||'Pending',isGd=r.category==='Group Delete'&&r.groupCode&&st==='Pending';
-  return `<div class="card"><div class="row" style="margin-bottom:8px"><div class="sp">${r.aRead?'':'<span class="dot"></span>'}<b>${esc(r.title||'Request')}</b> <span class="badge">${esc(r.category||'General')}</span> <span class="badge ${stBadge(st)}">${esc(st)}</span><br><span class="mut">from ${d?`<a href="#" data-o="${r.uid}" style="color:var(--accent-ink)">${esc(nm(r.uid,d))}</a>`:esc(r.name||r.uid?.slice(0,8)||'—')} · ${new Date(r.updated||r.created||Date.now()).toLocaleString()}</span></div>
-   <select data-rst="${r.id}">${sts.map(o=>`<option${o===st?' selected':''}>${o}</option>`).join('')}</select>
-   <button class="s d" data-rdel="${r.id}">Delete</button></div>
-   ${isGd?`<div class="bulk" style="margin-bottom:10px"><b>Group deletion requested: ${esc(r.groupName||r.groupCode)} (${esc(r.groupCode)})</b><span class="sp"></span><button class="s d" data-gdok="${r.id}">Approve &amp; Delete Group</button><button class="s" data-gdno="${r.id}">Reject</button></div>`:''}
-   ${(r.thread||[]).map(m=>`<div class="msg ${m.from==='admin'?'a':''}">${esc(m.text)}<small>${m.from==='admin'?'You':'Student'} · ${new Date(m.t).toLocaleString()}</small></div>`).join('')}
-   <div class="row" style="margin-top:8px"><input data-rqi="${r.id}" placeholder="Write a reply to student…" style="flex:1"><button class="s p" data-rqs="${r.id}">Send</button></div></div>`}).join('')||'<div class="card mut">No requests match this filter.</div>');
+ const stChip=s=>s==='Approved'||s==='Resolved'?'g':s==='Rejected'?'r':s==='Pending'?'a':'p';
+ const allSorted=S.requests.slice().sort((a,b)=>(b.updated||b.created||0)-(a.updated||a.created||0));
+ const pendCnt=allSorted.filter(r=>(r.status||'Pending')==='Pending').length,unrCnt=unreadReq();
+ const rq=S.rq.trim().toLowerCase();
+ let list=allSorted;
+ if(S.rflt!=='all')list=list.filter(r=>(r.status||'Pending')===S.rflt);
+ if(rq)list=list.filter(r=>{const d=S.users[r.uid],sn=(d?nm(r.uid,d):r.name||r.uid||'').toLowerCase(),th=(r.thread||[]).map(m=>m.text||'').join(' ').toLowerCase();return sn.includes(rq)||(r.title||'').toLowerCase().includes(rq)||(r.category||'').toLowerCase().includes(rq)||th.includes(rq)});
+
+ let cur=S.ropen?S.requests.find(x=>x.id===S.ropen):null;
+ if(!cur&&window.innerWidth>760&&list.length){cur=list[0];S.ropen=cur.id}
+ if(cur&&!cur.aRead)db.collection('requests').doc(cur.id).update({aRead:true}).catch(()=>{});
+
+ const curD=cur?S.users[cur.uid]:null,curNm=cur?(curD?nm(cur.uid,curD):cur.name||cur.uid?.slice(0,8)||'Student'):'',curSt=cur?(cur.status||'Pending'):'',isGd=cur&&cur.category==='Group Delete'&&cur.groupCode&&curSt==='Pending';
+ v.innerHTML=`<div class="card" style="padding:12px 14px">
+  <div class="row" style="margin-bottom:8px"><h3 class="sp" style="margin:0">Student Requests</h3>${unrCnt?'<button class="s" id="rMarkRead">Mark all read</button>':''}<span class="mut" style="font-size:12px">${allSorted.length} total · ${pendCnt} pending</span></div>
+  <div class="seg" style="max-width:100%">${[['all','All'],...sts.map(s=>[s,s])].map(([k,l])=>`<button data-rf="${k}" class="${S.rflt===k?'on':''}">${l}</button>`).join('')}</div>
+ </div>
+ <div class="nbox${cur?' chat-open':''}">
+  <div class="nlist">
+   <div class="nlist-top"><input id="rqInp" placeholder="Search student, title, category…" value="${esc(S.rq)}" style="padding:8px 11px;font-size:13px"></div>
+   <div class="nlist-scr">${list.map(r=>{const d=S.users[r.uid],sn=d?nm(r.uid,d):(r.name||r.uid?.slice(0,8)||'Student'),st=r.status||'Pending',th=r.thread||[],last=th[th.length-1],isSel=cur&&cur.id===r.id;
+    return `<div class="nrow${isSel?' on':''}${!r.aRead?' unr':''}" data-rsel="${r.id}">
+     <div class="nav">${esc(sn.trim().charAt(0).toUpperCase()||'S')}</div>
+     <div class="nb">
+      <div class="ntop">${r.aRead?'':'<span class="dot" style="margin-right:2px"></span>'}<span class="nnm">${esc(sn)}</span><span class="ntm">${shortTime(r.updated||r.created)}</span></div>
+      <div class="ntit">${esc(r.title||'Request')}</div>
+      <div class="npre">${last?(last.from==='admin'?'You: ':'')+esc(last.text):'—'}</div>
+      <div class="nmeta"><span class="nchip ${stChip(st)}">${esc(st)}</span><span class="nchip">${esc(r.category||'General')}</span></div>
+     </div>
+    </div>`}).join('')||'<p class="mut" style="padding:20px;text-align:center;margin:0">No requests match.</p>'}</div>
+  </div>
+  <div class="nchat">${cur?`
+   <div class="nchat-hd">
+    <button class="s nback" id="rBack">←</button>
+    <div class="av nchat-av" style="width:34px;height:34px;flex:0 0 34px;font-size:13px">${esc(curNm.trim().charAt(0).toUpperCase()||'S')}</div>
+    <div class="sp" style="min-width:0;overflow:hidden">
+     <div style="display:flex;align-items:center;gap:6px;min-width:0"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0">${curD?`<a href="#" data-o="${cur.uid}" style="color:var(--accent-ink);font-weight:700">${esc(curNm)}</a>`:`<b>${esc(curNm)}</b>`}</span><span class="nchip ${stChip(curSt)}" style="flex:0 0 auto">${esc(curSt)}</span></div>
+     <div class="mut" style="font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(cur.title||'Request')} · ${esc(cur.category||'General')}</div>
+    </div>
+    <button class="s d" data-rdel="${cur.id}" style="flex:0 0 auto;padding:6px 10px">Delete</button>
+   </div>
+   <div class="rbar">
+    <span class="mut" style="font-size:12px">Status:</span>
+    <select data-rst="${cur.id}">${sts.map(o=>`<option${o===curSt?' selected':''}>${o}</option>`).join('')}</select>
+    ${isGd?`<span class="sp"></span><button class="s d" data-gdok="${cur.id}">Approve &amp; Delete Group (${esc(cur.groupCode)})</button><button class="s" data-gdno="${cur.id}">Reject</button>`:''}
+   </div>
+   <div class="nchat-bd" id="rChatBd">
+    ${(cur.thread||[]).map(m=>`<div class="msg ${m.from==='admin'?'a':''}">${esc(m.text)}<small>${m.from==='admin'?'You':'Student'} · ${new Date(m.t).toLocaleString([],{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})}</small></div>`).join('')}
+   </div>
+   <div class="nchat-ft">
+    <input id="rReplyInp" placeholder="Write a reply to ${esc(curNm)}…" style="flex:1">
+    <button class="p s" id="rReplySend" style="padding:9px 16px">Send</button>
+   </div>`:`<div class="nchat-empty"><div style="font-size:34px;margin-bottom:8px">📥</div><b>Select a request to view or reply</b><p style="margin:6px 0 0;font-size:12.5px">Update status, chat with students, or approve Group Deletions.</p></div>`}
+  </div>
+ </div>`;
+
+ const bd=$('#rChatBd');if(bd)bd.scrollTop=bd.scrollHeight;
  v.querySelectorAll('[data-rf]').forEach(b=>b.onclick=()=>{S.rflt=b.dataset.rf;requestsView(v)});
+ if($('#rMarkRead'))$('#rMarkRead').onclick=async()=>{for(const r of S.requests.filter(x=>!x.aRead))await db.collection('requests').doc(r.id).update({aRead:true}).catch(()=>{});toast('All requests marked read')};
+ if($('#rqInp'))$('#rqInp').oninput=e=>{S.rq=e.target.value;const p=e.target.selectionStart;requestsView(v);const el=$('#rqInp');if(el){el.focus();el.setSelectionRange(p,p)}};
+ v.querySelectorAll('[data-rsel]').forEach(row=>row.onclick=()=>{S.ropen=row.dataset.rsel;requestsView(v)});
+ if($('#rBack'))$('#rBack').onclick=()=>{S.ropen=null;requestsView(v)};
  v.querySelectorAll('[data-o]').forEach(a=>a.onclick=e=>{e.preventDefault();S.open=a.dataset.o;render();scrollTo(0,0)});
  v.querySelectorAll('[data-rst]').forEach(s=>s.onchange=async()=>{const r=S.requests.find(x=>x.id===s.dataset.rst);try{await db.collection('requests').doc(s.dataset.rst).update({status:s.value,updated:Date.now(),sRead:false,aRead:true});if(r&&r.uid)sendPushToUids([r.uid],`Request ${s.value}`,r.title||'Your request status was updated');toast('Status updated to '+s.value)}catch(e){toast('Failed: '+e.message)}});
- v.querySelectorAll('[data-rqi]').forEach(inp=>inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();const btn=v.querySelector(`[data-rqs="${inp.dataset.rqi}"]`);if(btn)btn.click()}});
- v.querySelectorAll('[data-rqs]').forEach(b=>b.onclick=async()=>{const inp=v.querySelector(`[data-rqi="${b.dataset.rqs}"]`),txt=inp.value.trim(),r=S.requests.find(x=>x.id===b.dataset.rqs);if(!txt)return;
-  try{await db.collection('requests').doc(b.dataset.rqs).update({thread:firebase.firestore.FieldValue.arrayUnion({from:'admin',text:txt,t:Date.now()}),updated:Date.now(),sRead:false,aRead:true});inp.value='';if(r&&r.uid)sendPushToUids([r.uid],`Reply: ${r.title||'Your request'}`,txt);toast('Reply sent')}catch(e){toast('Failed: '+e.message)}});
- v.querySelectorAll('[data-rdel]').forEach(b=>b.onclick=async()=>{if(await sure('Delete this request thread?'))db.collection('requests').doc(b.dataset.rdel).delete()});
+ v.querySelectorAll('[data-rdel]').forEach(b=>b.onclick=async()=>{if(await sure('Delete this request thread?')){if(S.ropen===b.dataset.rdel)S.ropen=null;db.collection('requests').doc(b.dataset.rdel).delete()}});
  v.querySelectorAll('[data-gdok]').forEach(b=>b.onclick=async()=>{const r=S.requests.find(x=>x.id===b.dataset.gdok);if(!r)return;
   if(!await sure(`Approve deletion and permanently delete group "${r.groupName||r.groupCode}" (${r.groupCode}) and remove all members?`))return;
   try{await deleteGroupById(r.groupCode);
@@ -755,7 +803,13 @@ function requestsView(v){let list=S.requests.slice().sort((a,b)=>(b.updated||0)-
  v.querySelectorAll('[data-gdno]').forEach(b=>b.onclick=async()=>{const r=S.requests.find(x=>x.id===b.dataset.gdno);if(!r)return;
   try{await db.collection('requests').doc(r.id).update({status:'Rejected',updated:Date.now(),sRead:false,aRead:true,thread:firebase.firestore.FieldValue.arrayUnion({from:'admin',text:'Group deletion request was rejected.',t:Date.now()})});
    if(r.uid)sendPushToUids([r.uid],'Group deletion rejected',`Your request to delete ${r.groupName||r.groupCode} was rejected.`);toast('Request rejected')}catch(e){toast('Failed: '+e.message)}});
- list.filter(r=>!r.aRead).forEach(r=>db.collection('requests').doc(r.id).update({aRead:true}).catch(()=>{}))}
+ if($('#rReplySend')&&cur){
+  const doSend=async()=>{const inp=$('#rReplyInp'),txt=inp.value.trim();if(!txt)return;
+   try{await db.collection('requests').doc(cur.id).update({thread:firebase.firestore.FieldValue.arrayUnion({from:'admin',text:txt,t:Date.now()}),updated:Date.now(),sRead:false,aRead:true});inp.value='';if(cur.uid)sendPushToUids([cur.uid],`Reply: ${cur.title||'Your request'}`,txt);toast('Reply sent')}catch(e){toast('Failed: '+e.message)}};
+  $('#rReplySend').onclick=doSend;
+  $('#rReplyInp').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();doSend()}};
+ }
+}
 
 /* ===== Reviews (feature-wise averages + every student's review) ===== */
 function reviewsView(v){const revs=S.reviews.slice().sort((a,b)=>(b.updated||0)-(a.updated||0));
