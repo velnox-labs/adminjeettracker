@@ -351,6 +351,26 @@ function nav(){const t=[['overview','Overview'],['students','Students'],['groups
 $('#nav').onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(k){S.tab=k;S.open=null;render();scrollTo(0,0)}};
 function render(){nav();const v=$('#v');if(S.open)return student(v);({overview:overview,students:students,groups:groups,board:board,requests:requestsView,reviews:reviewsView,notices:notices})[S.tab](v)}
 
+function ovLiveHtml(){const on=browsingOnlineList(),st=studyingList();
+ return `<div class="card">
+  <div class="row" style="margin-bottom:10px"><h3 class="sp" style="margin:0"><span class="on-dot" style="margin-right:8px"></span>Online right now (App / Website open)<small>${on.length} browsing</small></h3>${on.length?'<button class="s p" id="ovOnNudge">Notice online</button>':''}</div>
+  ${tbl(['Student','Page','Device / Mode','Last ping'],on.map(p=>{const d=S.users[p.uid];return `<tr><td>${d?`<a href="#" data-o="${p.uid}" style="color:var(--accent-ink);font-weight:600">${esc(nm(p.uid,d))}</a>`:esc(p.name||p.uid?.slice(0,8)||'—')}</td><td><span class="badge">${esc(p.view||'home')}</span></td><td>${esc(p.device||'—')} · ${esc(p.mode||'—')}</td><td class="mut">${agoTxt(p.lastPing)}</td></tr>`}))}
+ </div>
+ <div class="card">
+  <div class="row" style="margin-bottom:10px"><h3 class="sp" style="margin:0">⏱ Studying right now (Timer running)<small>${st.length} studying</small></h3></div>
+  ${tbl(['Student','Timer Mode','Device / Mode','Last ping'],st.map(p=>{const d=S.users[p.uid];return `<tr><td>${d?`<a href="#" data-o="${p.uid}" style="color:var(--accent-ink);font-weight:600">${esc(nm(p.uid,d))}</a>`:esc(p.name||p.uid?.slice(0,8)||'—')}</td><td><span class="badge g">${esc(p.timerMode||'Timer')}</span></td><td>${esc(p.device||'—')} · ${esc(p.mode||'—')}</td><td class="mut">${agoTxt(p.lastPing)}</td></tr>`}))}
+ </div>`}
+function patchLiveUi(){
+ const box=document.getElementById('ovLiveBox');
+ if(box&&S.tab==='overview'&&!S.open){
+  box.innerHTML=ovLiveHtml();
+  box.querySelectorAll('[data-o]').forEach(a=>a.onclick=e=>{e.preventDefault();S.open=a.dataset.o;render();scrollTo(0,0)});
+  if($('#ovOnNudge'))$('#ovOnNudge').onclick=()=>sendNotice(browsingOnlineList().map(p=>p.uid));
+  const oc=document.getElementById('ovOnChip'),sc=document.getElementById('ovStChip');
+  if(oc)oc.innerHTML=`<i class="on-dot" style="margin-right:6px"></i>${browsingOnlineList().length} online (browsing)`;
+  if(sc)sc.textContent=`⏱ ${studyingList().length} studying now`;
+ }
+}
 /* ===== Overview dashboard ===== */
 function overview(v){const all=Object.entries(S.users).map(([u,d])=>({u,d,n:nm(u,d),s:sum(d)}));
  const t0=ymd(new Date()),actT=all.filter(r=>r.s.idle===0).length,actW=all.filter(r=>r.s.wk>0).length,inact=all.filter(r=>r.s.idle===null||r.s.idle>=3);
@@ -375,7 +395,7 @@ function overview(v){const all=Object.entries(S.users).map(([u,d])=>({u,d,n:nm(u
  instList.forEach(r=>{devInst[r.ai.device]=(devInst[r.ai.device]||0)+1});
  const flags=auditFlags();
  v.innerHTML=`<div class="hero"><div class="row"><h2 class="sp">Platform Overview</h2><button class="s" id="ovCmp" style="background:rgba(255,255,255,.16);color:#fff;border:0">Compare 2</button><button class="s" id="ovBak" style="background:rgba(255,255,255,.16);color:#fff;border:0">Backup All JSON</button></div><p>Live pulse across ${all.length} students, ${S.groups.length} groups, and ${S.lb.filter(isCurWeekLb).length} ranked this week.</p>
-  <div class="chips"><span style="background:rgba(34,197,94,.28);color:#a7f3d0"><i class="on-dot" style="margin-right:6px"></i>${browsingOnlineList().length} online (browsing)</span><span style="background:rgba(169,192,255,.25);color:#fff">⏱ ${studyingList().length} studying now</span><span>${actT} active today</span><span>${actW} active this week</span><span>${instList.length}/${all.length} installed (${instPctAll}%)</span><span>🔔 ${all.filter(r=>r.d.settings&&r.d.settings.pushSub&&r.d.settings.pushSub.endpoint).length} push enabled</span><span>${inact.length} inactive 3d+</span><span>${unread()} unread notices</span></div></div>
+  <div class="chips"><span id="ovOnChip" style="background:rgba(34,197,94,.28);color:#a7f3d0"><i class="on-dot" style="margin-right:6px"></i>${browsingOnlineList().length} online (browsing)</span><span id="ovStChip" style="background:rgba(169,192,255,.25);color:#fff">⏱ ${studyingList().length} studying now</span><span>${actT} active today</span><span>${actW} active this week</span><span>${instList.length}/${all.length} installed (${instPctAll}%)</span><span>🔔 ${all.filter(r=>r.d.settings&&r.d.settings.pushSub&&r.d.settings.pushSub.endpoint).length} push enabled</span><span>${inact.length} inactive 3d+</span><span>${unread()} unread notices</span></div></div>
  <div class="card"><div class="tiles">
   <div class="tile"><b>${instPctAll}%</b><span>App installed</span><small>${instList.length}/${all.length} total${trackedN?` · ${instPctTracked}% of ${trackedN} synced`:''}</small></div>
   <div class="tile"><b>${dur(wkMins)}</b><span>Studied this week</span><small>across all students</small></div>
@@ -384,14 +404,7 @@ function overview(v){const all=Object.entries(S.users).map(([u,d])=>({u,d,n:nm(u
   <div class="tile"><b>${totQ}</b><span>Questions</span><small>practice logged</small></div>
   <div class="tile"><b>${totOverRev}</b><span>Overdue revisions</span><small>platform-wide</small></div>
  </div></div>
- <div class="card">
-  <div class="row" style="margin-bottom:10px"><h3 class="sp" style="margin:0"><span class="on-dot" style="margin-right:8px"></span>Online right now (App / Website open)<small>${browsingOnlineList().length} browsing</small></h3>${browsingOnlineList().length?'<button class="s p" id="ovOnNudge">Notice online</button>':''}</div>
-  ${tbl(['Student','Page','Device / Mode','Last ping'],browsingOnlineList().map(p=>{const d=S.users[p.uid];return `<tr><td>${d?`<a href="#" data-o="${p.uid}" style="color:var(--accent-ink);font-weight:600">${esc(nm(p.uid,d))}</a>`:esc(p.name||p.uid?.slice(0,8)||'—')}</td><td><span class="badge">${esc(p.view||'home')}</span></td><td>${esc(p.device||'—')} · ${esc(p.mode||'—')}</td><td class="mut">${agoTxt(p.lastPing)}</td></tr>`}))}
- </div>
- <div class="card">
-  <div class="row" style="margin-bottom:10px"><h3 class="sp" style="margin:0">⏱ Studying right now (Timer running)<small>${studyingList().length} studying</small></h3></div>
-  ${tbl(['Student','Timer Mode','Device / Mode','Last ping'],studyingList().map(p=>{const d=S.users[p.uid];return `<tr><td>${d?`<a href="#" data-o="${p.uid}" style="color:var(--accent-ink);font-weight:600">${esc(nm(p.uid,d))}</a>`:esc(p.name||p.uid?.slice(0,8)||'—')}</td><td><span class="badge g">${esc(p.timerMode||'Timer')}</span></td><td>${esc(p.device||'—')} · ${esc(p.mode||'—')}</td><td class="mut">${agoTxt(p.lastPing)}</td></tr>`}))}
- </div>
+ <div id="ovLiveBox">${ovLiveHtml()}</div>
  <div class="card">
   <div class="row" style="margin-bottom:10px"><h3 class="sp" style="margin:0">App Download &amp; Device Analytics<small>${instList.length} installed · ${brList.length} browser only · ${unkList.length} not synced yet</small></h3>${brList.length?'<button class="s p" id="ovInstNudge">Nudge browser users</button>':''}</div>
   <div style="margin-bottom:12px"><div class="row"><b class="sp">Overall install rate</b><span class="mut">${instList.length} / ${all.length} (${instPctAll}%)${trackedN&&trackedN<all.length?` · ${instPctTracked}% among synced users`:''}</span></div><div class="bar"><i style="width:${instPctAll}%;background:var(--green)"></i></div></div>
@@ -731,10 +744,8 @@ async function boot(){$('#login').hidden=true;$('#app').hidden=false;$('#v').inn
  try{await load()}catch(e){$('#v').innerHTML='<div class="card">Could not load data: '+esc(e.message)+'. Check the Firestore rules for the admin email.</div>';return}
  unsub=db.collection('notices').onSnapshot(s=>{S.notices=s.docs.map(x=>({id:x.id,...x.data()}));nav();if(S.tab==='notices'&&!S.open&&!(document.activeElement&&document.activeElement.matches('input,select,textarea')))render()});
  unsubReq=db.collection('requests').onSnapshot(s=>{S.requests=s.docs.map(x=>({id:x.id,...x.data()}));nav();if(S.tab==='requests'&&!S.open&&!(document.activeElement&&document.activeElement.matches('input,select,textarea')))render()},()=>{});
- unsubPres=db.collection('presence').onSnapshot(s=>{S.presence={};s.docs.forEach(x=>{S.presence[x.id]={uid:x.id,...x.data()}});
-  if(!S.open&&(S.tab==='overview'||S.tab==='students')&&!(document.activeElement&&document.activeElement.matches('input,select,textarea')))render();
-  else if(S.open&&!(document.activeElement&&document.activeElement.matches('input,select,textarea')))render()},()=>{});
- clearInterval(presTick);presTick=setInterval(()=>{if(!document.hidden&&!S.open&&(S.tab==='overview'||S.tab==='students')&&!(document.activeElement&&document.activeElement.matches('input,select,textarea')))render()},10000);
+ unsubPres=db.collection('presence').onSnapshot(s=>{S.presence={};s.docs.forEach(x=>{S.presence[x.id]={uid:x.id,...x.data()}});patchLiveUi()},()=>{});
+ clearInterval(presTick);presTick=setInterval(()=>{if(!document.hidden)patchLiveUi()},10000);
  render()}
 auth.onAuthStateChanged(u=>{if(u&&ADMINS.includes((u.email||'').toLowerCase()))boot();else{if(u){$('#le').textContent='This account is not an admin.';auth.signOut()}$('#login').hidden=false;$('#app').hidden=true;unsub&&unsub();unsubReq&&unsubReq();unsubPres&&unsubPres();clearInterval(presTick)}});
 $('#go').onclick=()=>auth.signInWithEmailAndPassword($('#em').value.trim(),$('#pw').value).catch(e=>$('#le').textContent='Sign-in failed: '+e.code);
