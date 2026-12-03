@@ -128,10 +128,32 @@ details.card.sec>.sec-body{padding:14px 16px 16px}
 .pill-btn.on{background:var(--green-tint);color:var(--green);border-color:transparent}
 .bulk{background:var(--accent-tint);border:1px solid var(--accent);border-radius:18px;padding:10px 14px;margin-bottom:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 
-/* notices */
-.msg{padding:9px 12px;border-radius:16px;margin:6px 0;max-width:85%;background:var(--paper-2)}
-.msg.a{background:var(--accent-tint);margin-left:auto}.msg small{display:block;color:var(--ink-soft);font-size:11px}
-.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--red);margin-right:6px}
+/* notices inbox */
+.msg{padding:10px 13px;border-radius:16px 16px 16px 4px;margin:2px 0;max-width:82%;background:var(--card);border:1px solid var(--line);word-break:break-word}
+.msg.a{background:var(--accent-tint);border-color:transparent;border-radius:16px 16px 4px 16px;margin-left:auto}.msg small{display:block;color:var(--ink-soft);font-size:10.5px;margin-top:4px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red);margin-right:6px;flex:0 0 auto}
+.nbox{display:grid;grid-template-columns:340px 1fr;background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:var(--shadow);height:min(72vh,640px);min-height:460px}
+.nlist{border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0;background:var(--card)}
+.nlist-top{padding:10px 12px;border-bottom:1px solid var(--line)}
+.nlist-scr{flex:1;overflow-y:auto}
+.nrow{display:flex;gap:10px;align-items:flex-start;padding:11px 13px;border-bottom:1px solid var(--line);cursor:pointer;transition:background .12s}
+.nrow:hover{background:var(--paper-2)}.nrow.on{background:var(--accent-tint)}
+.nrow .nav{width:36px;height:36px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex:0 0 36px;margin-top:2px}
+.nrow .nb{flex:1;min-width:0}.nrow .ntop{display:flex;align-items:center;gap:6px}
+.nrow .nnm{font-weight:700;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+.nrow .ntm{font-size:11px;color:var(--ink-soft);white-space:nowrap}
+.nrow .ntit{font-size:12.5px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.nrow .npre{font-size:12px;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.nrow .nmeta{display:flex;gap:5px;align-items:center;margin-top:5px;flex-wrap:wrap}
+.nchip{font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--paper-2);color:var(--ink-soft)}
+.nchip.g{background:var(--green-tint);color:var(--green)}.nchip.a{background:var(--amber-tint);color:var(--amber)}.nchip.p{background:var(--accent-tint);color:var(--accent-ink)}
+.nchat{display:flex;flex-direction:column;min-height:0;background:var(--paper)}
+.nchat-hd{padding:12px 15px;background:var(--card);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+.nchat-bd{flex:1;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.nchat-ft{padding:10px 14px;background:var(--card);border-top:1px solid var(--line);display:flex;gap:8px;align-items:center}
+.nchat-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--ink-soft);padding:24px;text-align:center}
+.nback{display:none}
+@media (max-width:760px){.nbox{grid-template-columns:1fr;height:auto;min-height:66vh}.nlist{border-right:0;max-height:68vh}.nbox.chat-open .nlist{display:none}.nbox:not(.chat-open) .nchat{display:none}.nchat{min-height:66vh;max-height:74vh}.nback{display:inline-flex}}
 .on-pill{display:inline-flex;align-items:center;gap:6px;background:var(--green-tint);color:var(--green);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700;white-space:nowrap}
 .on-dot{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 0 rgba(34,197,94,.6);animation:onPulse 1.6s infinite;display:inline-block}
 @keyframes onPulse{70%{box-shadow:0 0 0 7px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
@@ -208,7 +230,26 @@ const ADMINS=['jeettracker@gmail.com'];
 firebase.initializeApp(CFG);const auth=firebase.auth(),db=firebase.firestore();
 
 const $=s=>document.querySelector(s),esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const S={users:{},lb:[],groups:[],notices:[],requests:[],reviews:[],presence:{},tab:'overview',open:null,q:'',sort:'week',flt:'all',nflt:'all',rflt:'all',sel:new Set()};
+const S={users:{},lb:[],groups:[],notices:[],requests:[],reviews:[],presence:{},tab:'overview',open:null,q:'',sort:'week',flt:'all',nflt:'all',nview:'inbox',nq:'',nopen:null,rflt:'all',sel:new Set(),openDets:{}};
+const JEE_MAIN_ONLY=new Set(['Semiconductor Electronics','Magnetism & Matter']);
+const JEE_ADV_ONLY=new Set(['States of Matter','Hydrogen','s-Block Elements','Environmental Chemistry','Solid State','Surface Chemistry','General Principles of Isolation of Elements','Polymers','Chemistry in Everyday Life']);
+const JEE_DELETED_BOTH=new Set(['Mathematical Reasoning']);
+function activeChapters(d){const chs=(d&&d.chapters)||[];const ex=d&&d.settings&&d.settings.targetExam;if(ex==='JEE Main only')return chs.filter(c=>!JEE_ADV_ONLY.has(c.name)&&!JEE_DELETED_BOTH.has(c.name));if(ex==='JEE Advanced only')return chs.filter(c=>!JEE_MAIN_ONLY.has(c.name)&&!JEE_DELETED_BOTH.has(c.name));return chs}
+function chapterExamBadge(c){const n=c&&c.name;if(JEE_DELETED_BOTH.has(n))return ' <span class="badge r" style="font-size:10px;padding:1px 6px">Deleted</span>';if(JEE_ADV_ONLY.has(n))return ' <span class="badge a" style="font-size:10px;padding:1px 6px">Adv only</span>';if(JEE_MAIN_ONLY.has(n))return ' <span class="badge" style="font-size:10px;padding:1px 6px">Main only</span>';return ''}
+async function syncUserBoardAndGroup(uid){const d=S.users[uid];if(!d)return;const w=weekStart(),mins=lbTimerMins(d),se=d.settings||{};
+ const lbEx=S.lb.find(x=>x.id===uid);
+ if(lbEx||se.lbOn){const payload={name:nm(uid,d).slice(0,30),weekMinutes:mins,updated:Date.now(),week:w,adminEdited:false};await db.collection('leaderboard').doc(uid).set(payload,{merge:true}).catch(()=>{});if(lbEx)Object.assign(lbEx,payload);else S.lb.push({id:uid,...payload})}
+ if(se.grp&&se.grp.code){await db.collection('groups').doc(se.grp.code).collection('members').doc(uid).set({name:nm(uid,d).slice(0,30),weekMinutes:mins,updated:Date.now()},{merge:true}).catch(()=>{});await syncGroupTotals(se.grp.code)}}
+async function sendPushToUids(uids,title,body,url='/app.html'){const subs=uids.map(u=>S.users[u]&&S.users[u].settings&&S.users[u].settings.pushSub).filter(s=>s&&s.endpoint);
+ if(!subs.length||!auth.currentUser)return{sent:0,failed:0,none:true};
+ let sent=0,failed=0,expired=[],err='';
+ try{const tok=await auth.currentUser.getIdToken();
+  for(let i=0;i<subs.length;i+=100){const pr=await fetch('/api/push',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+tok},body:JSON.stringify({subscriptions:subs.slice(i,i+100),title,body,url})});
+   const pj=await pr.json().catch(()=>({}));
+   if(pr.ok){sent+=pj.sent||0;failed+=pj.failed||0;if(Array.isArray(pj.expired))expired.push(...pj.expired)}else{err=`Push ${pr.status}: ${pj.error||'API error'}`}}
+  if(expired.length){for(const uid of uids){const ps=S.users[uid]&&S.users[uid].settings&&S.users[uid].settings.pushSub;if(ps&&expired.includes(ps.endpoint))await mutate(uid,x=>setSet(x,'pushSub',null)).catch(()=>{})}}
+ }catch(pe){err='Push failed: '+(pe.message||'network')}
+ return{sent,failed,err}}
 const pad=n=>String(n).padStart(2,'0'),ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const hm=t=>{const d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinutes())};
 const dur=m=>{m=Math.round(+m||0);return Math.floor(m/60)+'h '+pad(m%60)+'m'};
@@ -244,7 +285,7 @@ function studentOpts(filterFn){return Object.entries(S.users).filter(([u,d])=>!f
 async function forceToBoard(uid,customMins){const d=S.users[uid];if(!d)return;const w=weekStart();
  const mins=customMins!=null?Math.max(0,+customMins||0):lbTimerMins(d);
  await mutate(uid,x=>setSet(x,'lbOn',true));
- await db.collection('leaderboard').doc(uid).set({name:nm(uid,d).slice(0,30),weekMinutes:mins,updated:Date.now(),week:w,live:0})}
+ await db.collection('leaderboard').doc(uid).set({name:nm(uid,d).slice(0,30),weekMinutes:mins,updated:Date.now(),week:w,live:0,adminEdited:customMins!=null})}
 async function dropFromBoard(uid){await db.collection('leaderboard').doc(uid).delete().catch(()=>{});
  if(S.users[uid])await mutate(uid,x=>setSet(x,'lbOn',false)).catch(()=>{})}
 async function syncGroupTotals(gid){const w=weekStart(),ws=new Date(w+'T00:00:00').getTime();
@@ -266,7 +307,7 @@ async function removeUserFromGroup(uid,gid){await db.collection('groups').doc(gi
 function appInst(d){const a=d&&d.settings&&d.settings.appInstall;if(!a||typeof a!=='object')return{tracked:false,installed:false,mode:'Unknown',device:'Unknown',installedAt:null,lastOpened:null};
  return{tracked:true,installed:!!a.installed,mode:a.mode||'Browser',device:a.device||'Unknown',installedAt:a.installedAt||null,lastOpened:a.lastOpened||null}}
 function exportStudentsCsv(){const rows=[['UID','Name','Target Exam','Today (min)','Week (min)','Total (min)','Streak (days)','Best Streak','Syllabus Done','Total Chapters','Tests','On Leaderboard','Group','App Installed','Device','Mode','Last Active']];
- Object.entries(S.users).forEach(([u,d])=>{const s=sum(d),chs=d.chapters||[],dn=chs.filter(c=>c.status==='Completed'||c.status==='Revised').length,se=d.settings||{},ai=appInst(d);
+ Object.entries(S.users).forEach(([u,d])=>{const s=sum(d),chs=activeChapters(d),dn=chs.filter(c=>c.status==='Completed'||c.status==='Revised').length,se=d.settings||{},ai=appInst(d);
   rows.push([u,nm(u,d),se.targetExam||'',Math.round(s.td),Math.round(s.wk),Math.round(s.tot),s.st,s.best,dn,chs.length,(d.tests||[]).length,se.lbOn?'Yes':'No',(se.grp&&se.grp.name)||'',ai.tracked?(ai.installed?'Yes':'No'):'Unknown',ai.device,ai.mode,s.last||''])});
  const csv=rows.map(r=>r.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(',')).join('\n');
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='jee-students-'+ymd(new Date())+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
@@ -277,26 +318,28 @@ function importStudentJson(uid){const inp=document.createElement('input');inp.ty
  inp.onchange=async()=>{const f=inp.files[0];if(!f)return;try{const parsed=JSON.parse(await f.text());
   if(!parsed||typeof parsed!=='object'||!Array.isArray(parsed.chapters)){toast('Invalid student backup JSON');return}
   if(!await sure('Overwrite this student’s Firestore document with the uploaded JSON backup?'))return;
-  parsed.updatedAt=Date.now();parsed.rev=rid();
-  await db.collection('users').doc(uid).set(parsed);S.users[uid]=parsed;toast('Student backup restored');render()}catch(e){toast('Import failed: '+e.message)}};inp.click()}
+  const nowTs=Date.now();parsed.updatedAt=nowTs;parsed.rev=rid();
+  if(parsed.settings&&typeof parsed.settings==='object'){parsed.settingsU=parsed.settingsU||{};Object.keys(parsed.settings).forEach(k=>{parsed.settingsU[k]=nowTs})}
+  await db.collection('users').doc(uid).set(parsed);S.users[uid]=parsed;await syncUserBoardAndGroup(uid);toast('Student backup restored');render()}catch(e){toast('Import failed: '+e.message)}};inp.click()}
 function exportFullBackupJson(){const snap={exportedAt:new Date().toISOString(),users:S.users,leaderboard:S.lb,groups:S.groups,reviews:S.reviews,requests:S.requests,notices:S.notices};
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(snap,null,2)],{type:'application/json'}));
  a.download='jee-tracker-full-backup-'+ymd(new Date())+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);toast('Full backup downloaded')}
 function auditFlags(){const flags=[];
  Object.entries(S.users).forEach(([u,d])=>{
-  const byDay={};(d.studySessions||[]).forEach(x=>{if(x.date)byDay[x.date]=(byDay[x.date]||0)+(+x.minutes||0)});
+  const byDay={};(d.studySessions||[]).forEach(x=>{if(x.date&&x.src!=='admin')byDay[x.date]=(byDay[x.date]||0)+(+x.minutes||0)});
   const maxDay=Object.entries(byDay).sort((a,b)=>b[1]-a[1])[0];
-  if(maxDay&&maxDay[1]>840)flags.push({u,name:nm(u,d),reason:`${dur(maxDay[1])} in 1 day (${maxDay[0]})`,kind:'day',verified:lbTimerMins(d)});
+  if(maxDay&&maxDay[1]>960)flags.push({u,name:nm(u,d),reason:`${dur(maxDay[1])} in 1 day (${maxDay[0]})`,kind:'day',verified:lbTimerMins(d)});
   const lb=S.lb.find(x=>x.id===u&&isCurWeekLb(x)),ver=lbTimerMins(d);
-  if(lb&&(lb.weekMinutes||0)-ver>30)flags.push({u,name:nm(u,d),reason:`Leaderboard ${dur(lb.weekMinutes)} vs verified timer ${dur(ver)}`,kind:'lb',verified:ver});
+  if(lb&&!lb.adminEdited&&(lb.weekMinutes||0)-ver>30)flags.push({u,name:nm(u,d),reason:`Leaderboard ${dur(lb.weekMinutes)} vs verified timer ${dur(ver)}`,kind:'lb',verified:ver});
  });return flags}
 function openCompareModal(){const opts=studentOpts();if(opts.length<2){toast('Need at least 2 students to compare');return}
  const f=$('#mf');
  const draw=(u1,u2)=>{const d1=S.users[u1],d2=S.users[u2],s1=sum(d1),s2=sum(d2);
-  const sy=d=>{const c=d.chapters||[];return pct(c.filter(x=>x.status==='Completed'||x.status==='Revised').length,c.length)+'%'};
+  const sy=d=>{const c=activeChapters(d);return pct(c.filter(x=>x.status==='Completed'||x.status==='Revised').length,c.length)+'%'};
   const prA=d=>{const p=d.practiceSessions||[],c=p.reduce((a,x)=>a+(+x.correct||0),0),w=p.reduce((a,x)=>a+(+x.wrong||0),0);return (c+w)?pct(c,c+w)+'%':'—'};
   const tAvg=d=>{const t=(d.tests||[]).filter(x=>x.total!=null);return t.length?Math.round(t.reduce((a,x)=>a+(+x.total||0),0)/t.length):'—'};
-  const rows=[['Today',dur(s1.td),dur(s2.td)],['This week',dur(s1.wk),dur(s2.wk)],['Total time',dur(s1.tot),dur(s2.tot)],['Streak / Best',`${s1.st}d / ${s1.best}d`,`${s2.st}d / ${s2.best}d`],['Syllabus done',sy(d1),sy(d2)],['Tests / Avg',`${(d1.tests||[]).length} / ${tAvg(d1)}`,`${(d2.tests||[]).length} / ${tAvg(d2)}`],['Practice acc',prA(d1),prA(d2)],['App installed',appInst(d1).installed?'Yes':'No',appInst(d2).installed?'Yes':'No'],['Online now',isOnlineNow(u1)?'Online':'Offline',isOnlineNow(u2)?'Online':'Offline']];
+  const liveSt=u=>isStudyingNow(u)?'⏱ Studying':isOnlineNow(u)?'Online':'Offline';
+  const rows=[['Today',dur(s1.td),dur(s2.td)],['This week',dur(s1.wk),dur(s2.wk)],['Total time',dur(s1.tot),dur(s2.tot)],['Streak / Best',`${s1.st}d / ${s1.best}d`,`${s2.st}d / ${s2.best}d`],['Syllabus done',sy(d1),sy(d2)],['Tests / Avg',`${(d1.tests||[]).length} / ${tAvg(d1)}`,`${(d2.tests||[]).length} / ${tAvg(d2)}`],['Practice acc',prA(d1),prA(d2)],['App installed',appInst(d1).installed?'Yes':'No',appInst(d2).installed?'Yes':'No'],['Live status',liveSt(u1),liveSt(u2)]];
   f.innerHTML=`<h3 style="margin:0 0 10px">Compare Students</h3>
    <div class="row" style="margin-bottom:10px"><select id="cp1" style="flex:1">${opts.map(o=>`<option value="${esc(o.v)}"${o.v===u1?' selected':''}>${esc(o.l)}</option>`).join('')}</select>
    <select id="cp2" style="flex:1">${opts.map(o=>`<option value="${esc(o.v)}"${o.v===u2?' selected':''}>${esc(o.l)}</option>`).join('')}</select></div>
@@ -345,11 +388,16 @@ const studyingList=()=>{const map={};
 const browsingOnlineList=()=>Object.values(S.presence).filter(p=>p&&p.online===true&&!isStudyingNow(p.uid)&&(Date.now()-Number(p.lastPing||0))<55000).sort((a,b)=>(b.lastPing||0)-(a.lastPing||0));
 const agoTxt=ms=>{const s=Math.max(0,Math.round((Date.now()-ms)/1000));return s<15?'just now':s<60?s+'s ago':Math.floor(s/60)+'m ago'};
 const unread=()=>S.notices.filter(n=>!n.aRead).length;
-const unreadReq=()=>S.requests.filter(r=>!r.aRead||r.status==='Pending').length;
+const unreadReq=()=>S.requests.filter(r=>!r.aRead).length;
+const curViewKey=()=>S.open?'student:'+S.open:S.tab;
+function saveOpenDets(){const v=$('#v');if(!v||!v.dataset.vk)return;const set=new Set();v.querySelectorAll('details[data-dkey]').forEach(el=>{if(el.open)set.add(el.dataset.dkey)});S.openDets[v.dataset.vk]=set}
+function restoreOpenDets(v,vk){v.dataset.vk=vk;const set=S.openDets[vk];if(set){v.querySelectorAll('details[data-dkey]').forEach(el=>{if(set.has(el.dataset.dkey))el.open=true})}
+ v.querySelectorAll('details[data-dkey]').forEach(el=>{el.addEventListener('toggle',()=>{const s=S.openDets[vk]||(S.openDets[vk]=new Set());if(el.open)s.add(el.dataset.dkey);else s.delete(el.dataset.dkey);const eb=$('#expAll');if(eb){const secs=[...v.querySelectorAll('details.card.sec')];eb.textContent=secs.length&&secs.every(x=>x.open)?'Collapse all':'Expand all'}})});
+ const eb=$('#expAll');if(eb){const secs=[...v.querySelectorAll('details.card.sec')];eb.textContent=secs.length&&secs.every(x=>x.open)?'Collapse all':'Expand all'}}
 function nav(){const t=[['overview','Overview'],['students','Students'],['groups','Groups'],['board','Leaderboard'],['requests','Requests'],['reviews','Reviews'],['notices','Notices']];
  $('#nav').innerHTML=t.map(([k,l])=>`<button data-k="${k}" class="${S.tab===k&&!S.open?'on':''}">${l}${k==='notices'&&unread()?`<i>${unread()}</i>`:k==='requests'&&unreadReq()?`<i>${unreadReq()}</i>`:''}</button>`).join('')}
-$('#nav').onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(k){S.tab=k;S.open=null;render();scrollTo(0,0)}};
-function render(){nav();const v=$('#v');if(S.open)return student(v);({overview:overview,students:students,groups:groups,board:board,requests:requestsView,reviews:reviewsView,notices:notices})[S.tab](v)}
+$('#nav').onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(k){saveOpenDets();S.tab=k;S.open=null;render();scrollTo(0,0)}};
+function render(){saveOpenDets();nav();const v=$('#v'),vk=curViewKey();if(S.open){student(v);restoreOpenDets(v,vk);return}({overview:overview,students:students,groups:groups,board:board,requests:requestsView,reviews:reviewsView,notices:notices})[S.tab](v);restoreOpenDets(v,vk)}
 
 function ovLiveHtml(){const on=browsingOnlineList(),st=studyingList();
  return `<div class="card">
@@ -360,6 +408,7 @@ function ovLiveHtml(){const on=browsingOnlineList(),st=studyingList();
   <div class="row" style="margin-bottom:10px"><h3 class="sp" style="margin:0">⏱ Studying right now (Timer running)<small>${st.length} studying</small></h3></div>
   ${tbl(['Student','Timer Mode','Device / Mode','Last ping'],st.map(p=>{const d=S.users[p.uid];return `<tr><td>${d?`<a href="#" data-o="${p.uid}" style="color:var(--accent-ink);font-weight:600">${esc(nm(p.uid,d))}</a>`:esc(p.name||p.uid?.slice(0,8)||'—')}</td><td><span class="badge g">${esc(p.timerMode||'Timer')}</span></td><td>${esc(p.device||'—')} · ${esc(p.mode||'—')}</td><td class="mut">${agoTxt(p.lastPing)}</td></tr>`}))}
  </div>`}
+function studentLiveBadgeHtml(u,s){const[l,c]=stState(s);return isStudyingNow(u)?'<span class="on-pill"><i class="on-dot"></i>⏱ Studying</span>':isOnlineNow(u)?'<span class="on-pill"><i class="on-dot"></i>Online</span>':`<span class="badge ${c}">${l}</span>`}
 function patchLiveUi(){
  const box=document.getElementById('ovLiveBox');
  if(box&&S.tab==='overview'&&!S.open){
@@ -369,6 +418,12 @@ function patchLiveUi(){
   const oc=document.getElementById('ovOnChip'),sc=document.getElementById('ovStChip');
   if(oc)oc.innerHTML=`<i class="on-dot" style="margin-right:6px"></i>${browsingOnlineList().length} online (browsing)`;
   if(sc)sc.textContent=`⏱ ${studyingList().length} studying now`;
+ } else if(S.tab==='students'&&!S.open){
+  document.querySelectorAll('[data-live-badge]').forEach(el=>{const u=el.dataset.liveBadge,d=S.users[u];if(d)el.innerHTML=studentLiveBadgeHtml(u,sum(d))});
+ } else if(S.open){
+  const ch=document.getElementById('stLiveChip'),u=S.open;
+  if(ch){const prNow=isOnlineNow(u)||isStudyingNow(u)?(S.presence[u]||{view:'timer',studying:isStudyingNow(u)}):null;
+   if(prNow){ch.hidden=false;ch.innerHTML=`<i class="on-dot" style="margin-right:6px"></i>${prNow.studying?'⏱ Studying now':'Online now'} · ${esc(prNow.view||'home')}`}else{ch.hidden=true}}
  }
 }
 /* ===== Overview dashboard ===== */
@@ -377,7 +432,7 @@ function overview(v){const all=Object.entries(S.users).map(([u,d])=>({u,d,n:nm(u
  const wkMins=all.reduce((a,r)=>a+r.s.wk,0),totTests=all.reduce((a,r)=>a+(r.d.tests||[]).length,0);
  const totQ=all.reduce((a,r)=>a+(r.d.practiceSessions||[]).reduce((x,p)=>x+(+p.attempted||0),0),0);
  const totOverRev=all.reduce((a,r)=>a+(r.d.revisions||[]).filter(x=>!x.completed&&x.dueDate<t0).length,0);
- const avgSyl=all.length?Math.round(all.reduce((a,r)=>{const c=r.d.chapters||[];return a+pct(c.filter(x=>x.status==='Completed'||x.status==='Revised').length,c.length)},0)/all.length):0;
+ const avgSyl=all.length?Math.round(all.reduce((a,r)=>{const c=activeChapters(r.d);return a+pct(c.filter(x=>x.status==='Completed'||x.status==='Revised').length,c.length)},0)/all.length):0;
  const d14=Array.from({length:14},(_,i)=>dayAgo(13-i)),v14=d14.map(dt=>all.reduce((a,r)=>a+minsOn(r.d,dt),0));
  const bySub={};all.forEach(r=>allStudy(r.d).forEach(x=>{const k=x.subject||'Other';bySub[k]=(bySub[k]||0)+(+x.minutes||0)}));
  const totSub=Object.values(bySub).reduce((a,b)=>a+b,0)||1;
@@ -409,10 +464,10 @@ function overview(v){const all=Object.entries(S.users).map(([u,d])=>({u,d,n:nm(u
   <div class="row" style="margin-bottom:10px"><h3 class="sp" style="margin:0">App Download &amp; Device Analytics<small>${instList.length} installed · ${brList.length} browser only · ${unkList.length} not synced yet</small></h3>${brList.length?'<button class="s p" id="ovInstNudge">Nudge browser users</button>':''}</div>
   <div style="margin-bottom:12px"><div class="row"><b class="sp">Overall install rate</b><span class="mut">${instList.length} / ${all.length} (${instPctAll}%)${trackedN&&trackedN<all.length?` · ${instPctTracked}% among synced users`:''}</span></div><div class="bar"><i style="width:${instPctAll}%;background:var(--green)"></i></div></div>
   ${['Android','iOS','Desktop'].map(dv=>{const totD=devCounts[dv]||0,inD=devInst[dv]||0;return `<div style="margin:0 0 8px"><div class="row"><b class="sp">${dv}</b><span class="mut">${inD} installed / ${totD} total (${pct(inD,totD)}%)</span></div><div class="bar"><i style="width:${pct(inD,Math.max(1,totD))}%;background:var(--accent)"></i></div></div>`}).join('')}
-  <details style="margin-top:10px"><summary><span class="sp">Who installed the app</span><span class="badge g">${instList.length} students</span></summary>
+  <details data-dkey="ov-inst" style="margin-top:10px"><summary><span class="sp">Who installed the app</span><span class="badge g">${instList.length} students</span></summary>
    ${tbl(['Student','Device','Mode','Installed on','Last active'],instList.map(r=>`<tr><td><a href="#" data-o="${r.u}" style="color:var(--accent-ink);font-weight:600">${esc(r.n)}</a></td><td>${esc(r.ai.device)}</td><td><span class="badge g">${esc(r.ai.mode)}</span></td><td>${r.ai.installedAt?new Date(r.ai.installedAt).toLocaleDateString():'—'}</td><td>${r.s.last||'never'}</td></tr>`))}
   </details>
-  <details><summary><span class="sp">Browser only (not installed yet)</span><span class="badge a">${brList.length} students</span></summary>
+  <details data-dkey="ov-br"><summary><span class="sp">Browser only (not installed yet)</span><span class="badge a">${brList.length} students</span></summary>
    ${tbl(['Student','Device','Last active',''],brList.map(r=>`<tr><td><a href="#" data-o="${r.u}" style="color:var(--accent-ink);font-weight:600">${esc(r.n)}</a></td><td>${esc(r.ai.device)}</td><td>${r.s.last||'never'}</td><td><button class="s" data-n1="${r.u}">Notice</button></td></tr>`))}
   </details>
  </div>
@@ -430,7 +485,7 @@ function overview(v){const all=Object.entries(S.users).map(([u,d])=>({u,d,n:nm(u
  if($('#ovOnNudge'))$('#ovOnNudge').onclick=()=>sendNotice(browsingOnlineList().map(p=>p.uid));
  $('#ovBak').onclick=exportFullBackupJson;
  $('#ovCmp').onclick=openCompareModal;
- v.querySelectorAll('[data-fixlb]').forEach(b=>b.onclick=async()=>{const[uid,mins]=b.dataset.fixlb.split(':');try{await db.collection('leaderboard').doc(uid).update({weekMinutes:+mins||0,week:weekStart(),updated:Date.now()});await load();toast('Leaderboard fixed to verified mins');render()}catch(e){toast('Failed: '+e.message)}})}
+ v.querySelectorAll('[data-fixlb]').forEach(b=>b.onclick=async()=>{const[uid,mins]=b.dataset.fixlb.split(':');try{await db.collection('leaderboard').doc(uid).update({weekMinutes:+mins||0,week:weekStart(),updated:Date.now(),adminEdited:false});await load();toast('Leaderboard fixed to verified mins');render()}catch(e){toast('Failed: '+e.message)}})}
 
 /* ===== Students list ===== */
 function students(v){const q=S.q.toLowerCase(),all=Object.entries(S.users).map(([u,d])=>({u,d,n:nm(u,d),s:sum(d)}));
@@ -446,17 +501,18 @@ function students(v){const q=S.q.toLowerCase(),all=Object.entries(S.users).map((
  else if(S.flt==='grp')rows=rows.filter(r=>r.d.settings&&r.d.settings.grp&&r.d.settings.grp.code);
  else if(S.flt==='nogrp')rows=rows.filter(r=>!(r.d.settings&&r.d.settings.grp&&r.d.settings.grp.code));
  else if(S.flt==='inst')rows=rows.filter(r=>appInst(r.d).installed);
- else if(S.flt==='noinst')rows=rows.filter(r=>!appInst(r.d).installed);
+ else if(S.flt==='noinst')rows=rows.filter(r=>{const a=appInst(r.d);return a.tracked&&!a.installed});
+ else if(S.flt==='nosync')rows=rows.filter(r=>!appInst(r.d).tracked);
  rows.sort((a,b)=>{const x=keyf(a),y=keyf(b);return x<y?-1:x>y?1:0});
  const maxw=Math.max(...rows.flatMap(r=>r.s.d7),1);
  const selCount=[...S.sel].filter(u=>S.users[u]).length;
  v.innerHTML=`<div class="hero"><h2>${all.length} students</h2><p>Live from your students’ apps. Tap a student for the full picture or tick boxes for bulk actions.</p><div class="chips"><span>${act} active today</span><span>${inact} inactive 3d+</span><span>${dur(wk)} this week</span><span>Avg streak ${avgSt}d</span></div></div>
  <div class="card"><div class="row"><div class="sp" style="min-width:180px"><input id="q" placeholder="Search name, ID, or group" value="${esc(S.q)}"></div>
  <select id="so">${[['week','Sort: this week'],['today','Sort: today'],['total','Sort: total'],['streak','Sort: streak'],['recent','Sort: last active'],['name','Sort: name']].map(([k,l])=>`<option value="${k}"${S.sort===k?' selected':''}>${l}</option>`).join('')}</select></div>
- <div class="row" style="margin-top:10px"><div class="seg" id="fl">${[['all','All'],['studying','Studying now'],['online','Online now'],['active','Active today'],['inactive','Inactive'],['inst','Installed'],['noinst','Not installed'],['lb','Leaderboard'],['grp','In group'],['nogrp','No group']].map(([k,l])=>`<button data-f="${k}" class="${S.flt===k?'on':''}">${l}</button>`).join('')}</div><span class="sp"></span>
+ <div class="row" style="margin-top:10px"><div class="seg" id="fl">${[['all','All'],['studying','Studying now'],['online','Online now'],['active','Active today'],['inactive','Inactive'],['inst','Installed'],['noinst','Browser only'],['nosync','Not synced'],['lb','Leaderboard'],['grp','In group'],['nogrp','No group']].map(([k,l])=>`<button data-f="${k}" class="${S.flt===k?'on':''}">${l}</button>`).join('')}</div><span class="sp"></span>
  <button class="s" id="selAll">${rows.length&&rows.every(r=>S.sel.has(r.u))?'Unselect shown':'Select shown'}</button><button class="s" id="cmpBtn">Compare</button><button class="s" id="ex">Export CSV</button><button class="s" id="bi">Notice inactive</button><button class="s p" id="bc">Notice all</button></div></div>
  ${selCount?`<div class="bulk"><b>${selCount} selected</b><span class="sp"></span><button class="s p" id="bkNotice">Send notice</button><button class="s" id="bkLb">Force-add to leaderboard</button><button class="s" id="bkGrp">Add to group</button><button class="s" id="bkClr">Clear</button></div>`:''}
- <div class="stl">${rows.map(r=>{const[l,c]=stState(r.s),se=r.d.settings||{},ck=S.sel.has(r.u);return `<div class="st${ck?' sel':''}" data-u="${r.u}"><div class="top"><input type="checkbox" class="chk" data-ck="${r.u}"${ck?' checked':''}><div class="av">${esc(r.n.trim().charAt(0).toUpperCase()||'S')}</div><div class="sp"><b>${esc(r.n)}</b><br><span class="mut" style="font-size:12px">${esc(se.targetExam||'—')}${se.grp?.name?' · '+esc(se.grp.name):''}${se.lbOn?' · 🏆':''}${appInst(r.d).installed?' · 📲':''}${se.adminNote?' · 📝':''}${se.pushSub&&se.pushSub.endpoint?' · 🔔':''}</span></div>${isStudyingNow(r.u)?'<span class="on-pill"><i class="on-dot"></i>⏱ Studying</span>':isOnlineNow(r.u)?'<span class="on-pill"><i class="on-dot"></i>Online</span>':`<span class="badge ${c}">${l}</span>`}</div>
+ <div class="stl">${rows.map(r=>{const[l,c]=stState(r.s),se=r.d.settings||{},ck=S.sel.has(r.u);return `<div class="st${ck?' sel':''}" data-u="${r.u}"><div class="top"><input type="checkbox" class="chk" data-ck="${r.u}"${ck?' checked':''}><div class="av">${esc(r.n.trim().charAt(0).toUpperCase()||'S')}</div><div class="sp"><b>${esc(r.n)}</b><br><span class="mut" style="font-size:12px">${esc(se.targetExam||'—')}${se.grp?.name?' · '+esc(se.grp.name):''}${se.lbOn?' · 🏆':''}${appInst(r.d).installed?' · 📲':''}${se.adminNote?' · 📝':''}${se.pushSub&&se.pushSub.endpoint?' · 🔔':''}</span></div><span data-live-badge="${r.u}">${studentLiveBadgeHtml(r.u,r.s)}</span></div>
  <div class="mini">${r.s.d7.map(m=>`<i class="${m?'':'z'}" style="height:${Math.max(m/maxw*100,8)}%"></i>`).join('')}</div>
  <div class="nums"><div><b>${dur(r.s.td)}</b><span>Today</span></div><div><b>${dur(r.s.wk)}</b><span>Week</span></div><div><b>${dur(r.s.tot)}</b><span>Total</span></div><div><b>${r.s.st}d</b><span>Streak</span></div></div></div>`}).join('')||'<div class="card mut">No students match.</div>'}</div>`;
  $('#q').oninput=e=>{S.q=e.target.value;const p=e.target.selectionStart;students(v);$('#q').focus();$('#q').setSelectionRange(p,p)};
@@ -496,18 +552,8 @@ async function sendNotice(uids){if(!uids.length){toast('No students selected');r
  if(!r||!r[1])return;
  try{const title=r[0]||'Notice from admin';
  for(let i=0;i<uids.length;i+=200){const b=db.batch();uids.slice(i,i+200).forEach(u=>b.set(db.collection('notices').doc(),{uid:u,title,created:Date.now(),updated:Date.now(),aRead:true,sRead:false,thread:[{from:'admin',text:r[1],t:Date.now()}]}));await b.commit()}
- const subs=uids.map(u=>S.users[u]&&S.users[u].settings&&S.users[u].settings.pushSub).filter(s=>s&&s.endpoint);
- let pushTxt='';
- if(subs.length&&auth.currentUser){try{const tok=await auth.currentUser.getIdToken();
-  const pr=await fetch('/api/push',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+tok},body:JSON.stringify({subscriptions:subs,title,body:r[1],url:'/app.html'})});
-  const pj=await pr.json().catch(()=>({}));
-  if(pr.ok){
-   pushTxt=` + ${pj.sent||0} phone push`+(pj.failed?` (${pj.failed} failed)`:'');
-   if(Array.isArray(pj.expired)&&pj.expired.length){
-    for(const uid of uids){const ps=S.users[uid]&&S.users[uid].settings&&S.users[uid].settings.pushSub;if(ps&&pj.expired.includes(ps.endpoint))await mutate(uid,x=>setSet(x,'pushSub',null)).catch(()=>{})}
-   }
-  } else { pushTxt=` (Push ${pr.status}: ${pj.error||'API error'})`; }
- }catch(pe){ pushTxt=' (Push failed: '+(pe.message||'network')+')'; }}
+ const pr=await sendPushToUids(uids,title,r[1],'/app.html');
+ const pushTxt=pr.none?'':pr.err?` (${pr.err})`:` + ${pr.sent} phone push`+(pr.failed?` (${pr.failed} failed)`:'');
  toast('Notice sent'+pushTxt)}catch(e){toast('Failed: '+e.message)}}
 
 /* ===== One student ===== */
@@ -516,7 +562,7 @@ function student(v){const u=S.open,d=S.users[u];if(!d){S.open=null;return render
  const s=sum(d),se=d.settings||{},g=se.goal,chs=d.chapters||[],tests=(d.tests||[]).slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')),
   pr=(d.practiceSessions||[]).slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')),rv=d.revisions||[],t0=ymd(new Date()),cn={};chs.forEach(c=>cn[c.id]=c);
  const ss=(d.studySessions||[]).slice().sort((a,b)=>(b.end||0)-(a.end||0)||(b.date||'').localeCompare(a.date||'')).slice(0,100);
- const [stl,stc]=stState(s),by={};chs.forEach(c=>by[c.status]=(by[c.status]||0)+1);
+ const achs=activeChapters(d), [stl,stc]=stState(s),by={};achs.forEach(c=>by[c.status]=(by[c.status]||0)+1);
  const done=(by['Completed']||0)+(by['Revised']||0),prog=(by['Studying']||0)+(by['In Progress']||0);
  /* study numbers */
  const d14=Array.from({length:14},(_,i)=>dayAgo(13-i)),v14=d14.map(x=>minsOn(d,x)),tgt=(+se.dailyStudyHours||0)*60;
@@ -530,29 +576,28 @@ function student(v){const u=S.open,d=S.users[u];if(!d){S.open=null;return render
  const pSub={};pr.forEach(p=>{const k=p.subject||'Other';const o=pSub[k]=pSub[k]||{a:0,c:0,w:0};o.a+=+p.attempted||0;o.c+=+p.correct||0;o.w+=+p.wrong||0});
  /* revisions */
  const open=rv.filter(r=>!r.completed).sort((a,b)=>(a.dueDate||'').localeCompare(b.dueDate||'')),over=open.filter(r=>r.dueDate<t0).length,dueT=open.filter(r=>r.dueDate===t0).length;
- const fld=x=>Object.entries(x).filter(([k,v])=>!['id','_u'].includes(k)&&v!==''&&v!=null&&typeof v!=='object').map(([k,v])=>`<span class="mut">${esc(k)}</span> ${esc(v)}`).join(' · ');
  const lbRow=S.lb.find(x=>x.id===u&&isCurWeekLb(x)),onLb=!!(se.lbOn||lbRow),curGrp=se.grp&&se.grp.code?se.grp:null,ai=appInst(d),prNow=isOnlineNow(u)||isStudyingNow(u)?(S.presence[u]||{view:'timer',studying:isStudyingNow(u)}):null;
  v.innerHTML=`<div class="row" style="margin-bottom:12px"><button id="bk">← All students</button><span class="sp"></span><button id="nt" class="p">Send notice</button><button id="rn">Rename</button><button id="dl" class="d">Delete</button></div>
  <div class="hero"><div class="row" style="flex-wrap:nowrap"><div class="av" style="background:rgba(255,255,255,.2);width:52px;height:52px;flex-basis:52px;font-size:20px">${esc(nm(u,d).trim().charAt(0).toUpperCase()||'S')}</div><div class="sp"><h2>${esc(nm(u,d))}</h2><p>${esc(se.targetExam||'—')} · ID ${u}</p></div></div>
- <div class="chips">${prNow?`<span style="background:rgba(34,197,94,.28);color:#a7f3d0"><i class="on-dot" style="margin-right:6px"></i>Online now · ${esc(prNow.view||'home')}${prNow.studying?' · Studying':''}</span>`:''}<span>${stl}</span><span>Last active ${s.last||'never'}</span><span>${s.n} sessions</span><span>${onLb?'On leaderboard':'Not on leaderboard'}</span><span>${ai.tracked?(ai.installed?'📲 App installed ('+esc(ai.device)+')':'🌐 Browser ('+esc(ai.device)+')'):'App status not synced'}</span>${curGrp?`<span>Group: ${esc(curGrp.name||curGrp.code)}</span>`:''}${g?`<span>Goal: ${esc(GOAL_LABELS[g.type]||g.type)} ${esc(g.value)}</span>`:''}${d.updatedAt?`<span>Synced ${new Date(d.updatedAt).toLocaleString()}</span>`:''}</div></div>
+ <div class="chips"><span id="stLiveChip"${prNow?'':' hidden'} style="background:rgba(34,197,94,.28);color:#a7f3d0">${prNow?`<i class="on-dot" style="margin-right:6px"></i>${prNow.studying?'⏱ Studying now':'Online now'} · ${esc(prNow.view||'home')}`:''}</span><span>${stl}</span><span>Last active ${s.last||'never'}</span><span>${s.n} sessions</span><span>${onLb?'On leaderboard':'Not on leaderboard'}</span><span>${ai.tracked?(ai.installed?'📲 App installed ('+esc(ai.device)+')':'🌐 Browser ('+esc(ai.device)+')'):'App status not synced'}</span>${curGrp?`<span>Group: ${esc(curGrp.name||curGrp.code)}</span>`:''}${g?`<span>Goal: ${esc(GOAL_LABELS[g.type]||g.type)} ${esc(g.value)}</span>`:''}${d.updatedAt?`<span>Synced ${new Date(d.updatedAt).toLocaleString()}</span>`:''}</div></div>
  <div class="card"><div class="row"><button class="s p" id="slb">${onLb?'Sync / Update leaderboard':'Force add to leaderboard'}</button>${onLb?'<button class="s d" id="srlb">Remove from leaderboard</button>':''}<button class="s" id="sgrp">${curGrp?'Change group':'Add to group'}</button>${curGrp?'<button class="s d" id="srgrp">Remove from group</button>':''}<button class="s" id="setg">Edit targets</button><button class="s" id="sgoal">Edit goal</button><button class="s" id="snote">Admin note</button><button class="s" id="bjson">Backup JSON</button><button class="s" id="rjson">Restore JSON</button><span class="sp"></span><button class="s" id="expAll">Expand all</button></div></div>
  ${se.adminNote?`<div class="card" style="background:var(--amber-tint);border-color:var(--amber)"><div class="row"><b class="sp" style="color:var(--amber)">📝 Private Admin Note</b><button class="s" id="snote2">Edit</button></div><p style="margin:6px 0 0;white-space:pre-wrap">${esc(se.adminNote)}</p></div>`:''}
  <div class="card"><div class="tiles"><div class="tile"><b>${dur(s.td)}</b><span>Today</span>${tgt?`<small>target ${dur(tgt)}</small>`:''}</div><div class="tile"><b>${dur(s.wk)}</b><span>This week</span></div><div class="tile"><b>${dur(s.tot)}</b><span>Total</span></div><div class="tile"><b>${s.st} days</b><span>Streak</span><small>best ${s.best}d</small></div>
- <div class="tile"><b>${pct(done,chs.length)}%</b><span>Syllabus done</span><small>${done}/${chs.length} chapters</small></div><div class="tile"><b>${tests.length}</b><span>Tests</span>${avgT!=null?`<small>avg ${avgT} · best ${bestT}</small>`:''}</div><div class="tile"><b>${pcw?pct(pc,pcw)+'%':'—'}</b><span>Practice accuracy</span><small>${pa} questions</small></div><div class="tile"><b>${over}</b><span>Revisions overdue</span><small>${dueT} due today</small></div></div></div>
- <details class="card sec"><summary><span class="sp">Last 14 days</span><small>${dur(sum14)} · ${act14} active days${tgt?` · target hit ${hit}×`:''}</small></summary><div class="sec-body">${bars(v14,d14.map(x=>x.slice(8)),tgt)}${tgt?'<p class="mut" style="margin:8px 0 0;font-size:12px">Dashed line = daily target ('+dur(tgt)+')</p>':''}</div></details>
- <details class="card sec"><summary><span class="sp">Time by subject</span><small>all time · ${dur(s.tot)}</small></summary><div class="sec-body">${Object.entries(bySub).sort((a,b)=>b[1]-a[1]).map(([k,m])=>`<div style="margin:0 0 10px"><div class="row"><b class="sp">${esc(k)}</b><span class="mut">${dur(m)} · ${pct(m,totSub)}%</span></div><div class="bar"><i style="width:${pct(m,totSub)}%;background:${SUBC[k]||'var(--accent)'}"></i></div></div>`).join('')||'<p class="mut" style="margin:0">No study time yet.</p>'}</div></details>
- <details class="card sec"><summary><span class="sp">Syllabus progress</span><small>${done}/${chs.length} done (${by['Revised']||0} rev) · ${prog} studying</small></summary><div class="sec-body"><div class="row" style="margin-bottom:10px"><span class="mut">${(by['Not Started']||0)} not started</span><span class="sp"></span><button id="ac" class="s">Add chapter</button></div>
- ${SUBS.map(sub=>{const L=chs.filter(c=>c.subject===sub).sort((a,b)=>(a.order||0)-(b.order||0)),dn=L.filter(c=>c.status==='Completed'||c.status==='Revised').length,ip=L.filter(c=>c.status==='Studying'||c.status==='In Progress').length;
-  return `<details><summary><span style="min-width:96px">${sub}</span><span class="mut">${dn}/${L.length} done</span><span class="sp"></span><span class="bar" style="width:120px"><i style="width:${pct(dn,L.length)}%;background:var(--green)"></i><i style="width:${pct(ip,L.length)}%;background:var(--accent)"></i></span></summary>
-  ${tbl(['Chapter','Status','Done','Confidence',''],L.map(x=>{const cur=x.status==='In Progress'?'Studying':(x.status||'Not Started');return `<tr><td>${esc(x.name)}</td><td><select data-st="${x.id}">${['Not Started','Studying','Completed','Revised'].map(o=>`<option${o===cur?' selected':''}>${o}</option>`).join('')}</select></td><td style="white-space:nowrap"><button type="button" class="pill-btn${x.notesDone?' on':''}" data-ckf="${x.id}:notesDone">Notes</button> <button type="button" class="pill-btn${x.questionsDone?' on':''}" data-ckf="${x.id}:questionsDone">Qs</button> <button type="button" class="pill-btn${x.pyqsDone?' on':''}" data-ckf="${x.id}:pyqsDone">PYQ</button></td><td>${esc(x.confidence||'—')}</td><td><button class="s d" data-d="chapters:${x.id}">Delete</button></td></tr>`}))}</details>`}).join('')}</div></details>
- <details class="card sec"><summary><span class="sp">Tests</span><small>${tests.length} tests${avgP!=null?` · avg %ile ${avgP}`:''}</small></summary><div class="sec-body"><div class="row" style="margin-bottom:10px"><span class="mut">${avgT!=null?`Avg ${avgT} · Best ${bestT}`:'No tests yet'}</span><span class="sp"></span><button id="at" class="s">Add test</button></div>${tbl(['Date','Test','Phy','Chem','Math','Total','%ile','Accuracy',''],tests.map(x=>{const att=(+x.correct||0)+(+x.wrong||0);return `<tr><td>${esc(x.date||'')}</td><td><b>${esc(x.name||'')}</b><br><span class="mut">${esc(x.type||'')}${x.timeTaken?' · '+x.timeTaken+' min':''}</span></td><td>${num(x.physics)}</td><td>${num(x.chemistry)}</td><td>${num(x.maths)}</td><td><b>${num(x.total)}</b></td><td>${num(x.percentile)}${x.percentileEstimated?'<span class="mut"> est</span>':''}</td><td>${att?pct(+x.correct||0,att)+'%':'—'}<br><span class="mut">${+x.correct||0}✓ ${+x.wrong||0}✗</span></td><td style="white-space:nowrap"><button class="s" data-et="${x.id}">Edit</button> <button class="s d" data-d="tests:${x.id}">Delete</button></td></tr>`}))}</div></details>
- <details class="card sec"><summary><span class="sp">Practice</span><small>${pr.length} entries · ${pa} Qs · ${dur(pt)}</small></summary><div class="sec-body"><div class="row" style="margin-bottom:10px"><span class="mut">Question practice log</span><span class="sp"></span><button id="ap" class="s">Add practice</button></div>${pa?`<div class="tiles" style="margin-bottom:12px"><div class="tile"><b>${pa}</b><span>Attempted</span></div><div class="tile"><b style="color:var(--green)">${pc}</b><span>Correct</span></div><div class="tile"><b style="color:var(--red)">${pw}</b><span>Wrong</span></div><div class="tile"><b>${pcw?pct(pc,pcw)+'%':'—'}</b><span>Accuracy</span></div></div>`+Object.entries(pSub).map(([k,o])=>{const cw=o.c+o.w;return `<div style="margin:0 0 10px"><div class="row"><b class="sp">${esc(k)}</b><span class="mut">${o.c}/${cw||o.a} · ${cw?pct(o.c,cw)+'%':'—'}</span></div><div class="bar"><i style="width:${cw?pct(o.c,cw):0}%;background:${SUBC[k]||'var(--accent)'}"></i></div></div>`}).join(''):''}
+ <div class="tile"><b>${pct(done,achs.length)}%</b><span>Syllabus done</span><small>${done}/${achs.length} chapters</small></div><div class="tile"><b>${tests.length}</b><span>Tests</span>${avgT!=null?`<small>avg ${avgT} · best ${bestT}</small>`:''}</div><div class="tile"><b>${pcw?pct(pc,pcw)+'%':'—'}</b><span>Practice accuracy</span><small>${pa} questions</small></div><div class="tile"><b>${over}</b><span>Revisions overdue</span><small>${dueT} due today</small></div></div></div>
+ <details class="card sec" data-dkey="st-14d"><summary><span class="sp">Last 14 days</span><small>${dur(sum14)} · ${act14} active days${tgt?` · target hit ${hit}×`:''}</small></summary><div class="sec-body">${bars(v14,d14.map(x=>x.slice(8)),tgt)}${tgt?'<p class="mut" style="margin:8px 0 0;font-size:12px">Dashed line = daily target ('+dur(tgt)+')</p>':''}</div></details>
+ <details class="card sec" data-dkey="st-sub"><summary><span class="sp">Time by subject</span><small>all time · ${dur(s.tot)}</small></summary><div class="sec-body">${Object.entries(bySub).sort((a,b)=>b[1]-a[1]).map(([k,m])=>`<div style="margin:0 0 10px"><div class="row"><b class="sp">${esc(k)}</b><span class="mut">${dur(m)} · ${pct(m,totSub)}%</span></div><div class="bar"><i style="width:${pct(m,totSub)}%;background:${SUBC[k]||'var(--accent)'}"></i></div></div>`).join('')||'<p class="mut" style="margin:0">No study time yet.</p>'}</div></details>
+ <details class="card sec" data-dkey="st-syl"><summary><span class="sp">Syllabus progress</span><small>${done}/${achs.length} done (${by['Revised']||0} rev) · ${prog} studying</small></summary><div class="sec-body"><div class="row" style="margin-bottom:10px"><span class="mut">${(by['Not Started']||0)} not started</span><span class="sp"></span><button id="ac" class="s">Add chapter</button></div>
+ ${SUBS.map(sub=>{const L=achs.filter(c=>c.subject===sub).sort((a,b)=>(a.order||0)-(b.order||0)),dn=L.filter(c=>c.status==='Completed'||c.status==='Revised').length,ip=L.filter(c=>c.status==='Studying'||c.status==='In Progress').length;
+  return `<details data-dkey="st-syl-${sub}"><summary><span style="min-width:96px">${sub}</span><span class="mut">${dn}/${L.length} done</span><span class="sp"></span><span class="bar" style="width:120px"><i style="width:${pct(dn,L.length)}%;background:var(--green)"></i><i style="width:${pct(ip,L.length)}%;background:var(--accent)"></i></span></summary>
+  ${tbl(['Chapter','Status','Done','Confidence',''],L.map(x=>{const cur=x.status==='In Progress'?'Studying':(x.status||'Not Started');return `<tr><td>${esc(x.name)}${chapterExamBadge(x)}</td><td><select data-st="${x.id}">${['Not Started','Studying','Completed','Revised'].map(o=>`<option${o===cur?' selected':''}>${o}</option>`).join('')}</select></td><td style="white-space:nowrap"><button type="button" class="pill-btn${x.notesDone?' on':''}" data-ckf="${x.id}:notesDone">Notes</button> <button type="button" class="pill-btn${x.questionsDone?' on':''}" data-ckf="${x.id}:questionsDone">Qs</button> <button type="button" class="pill-btn${x.pyqsDone?' on':''}" data-ckf="${x.id}:pyqsDone">PYQ</button></td><td>${esc(x.confidence||'—')}</td><td><button class="s d" data-d="chapters:${x.id}">Delete</button></td></tr>`}))}</details>`}).join('')}</div></details>
+ <details class="card sec" data-dkey="st-tests"><summary><span class="sp">Tests</span><small>${tests.length} tests${avgP!=null?` · avg %ile ${avgP}`:''}</small></summary><div class="sec-body"><div class="row" style="margin-bottom:10px"><span class="mut">${avgT!=null?`Avg ${avgT} · Best ${bestT}`:'No tests yet'}</span><span class="sp"></span><button id="at" class="s">Add test</button></div>${tbl(['Date','Test','Phy','Chem','Math','Total','%ile','Accuracy',''],tests.map(x=>{const att=(+x.correct||0)+(+x.wrong||0);return `<tr><td>${esc(x.date||'')}</td><td><b>${esc(x.name||'')}</b><br><span class="mut">${esc(x.type||'')}${x.timeTaken?' · '+x.timeTaken+' min':''}</span></td><td>${num(x.physics)}</td><td>${num(x.chemistry)}</td><td>${num(x.maths)}</td><td><b>${num(x.total)}</b></td><td>${num(x.percentile)}${x.percentileEstimated?'<span class="mut"> est</span>':''}</td><td>${att?pct(+x.correct||0,att)+'%':'—'}<br><span class="mut">${+x.correct||0}✓ ${+x.wrong||0}✗</span></td><td style="white-space:nowrap"><button class="s" data-et="${x.id}">Edit</button> <button class="s d" data-d="tests:${x.id}">Delete</button></td></tr>`}))}</div></details>
+ <details class="card sec" data-dkey="st-prac"><summary><span class="sp">Practice</span><small>${pr.length} entries · ${pa} Qs · ${dur(pt)}</small></summary><div class="sec-body"><div class="row" style="margin-bottom:10px"><span class="mut">Question practice log</span><span class="sp"></span><button id="ap" class="s">Add practice</button></div>${pa?`<div class="tiles" style="margin-bottom:12px"><div class="tile"><b>${pa}</b><span>Attempted</span></div><div class="tile"><b style="color:var(--green)">${pc}</b><span>Correct</span></div><div class="tile"><b style="color:var(--red)">${pw}</b><span>Wrong</span></div><div class="tile"><b>${pcw?pct(pc,pcw)+'%':'—'}</b><span>Accuracy</span></div></div>`+Object.entries(pSub).map(([k,o])=>{const cw=o.c+o.w;return `<div style="margin:0 0 10px"><div class="row"><b class="sp">${esc(k)}</b><span class="mut">${o.c}/${cw||o.a} · ${cw?pct(o.c,cw)+'%':'—'}</span></div><div class="bar"><i style="width:${cw?pct(o.c,cw):0}%;background:${SUBC[k]||'var(--accent)'}"></i></div></div>`}).join(''):''}
  ${tbl(['Date','Subject / chapter','Att','Right','Wrong','Time',''],pr.slice(0,40).map(x=>`<tr><td>${esc(x.date||'')}</td><td>${esc(x.subject||'')}${x.chapter?' · '+esc(x.chapter):''}</td><td>${+x.attempted||0}</td><td>${+x.correct||0}</td><td>${+x.wrong||0}</td><td>${x.timeMinutes?x.timeMinutes+'m':'—'}</td><td><button class="s d" data-d="practiceSessions:${x.id}">Delete</button></td></tr>`))}</div></details>
- <details class="card sec"><summary><span class="sp">Revisions</span><small>${over} overdue · ${dueT} today · ${rv.filter(r=>r.completed).length} done</small></summary><div class="sec-body"><div class="row" style="margin-bottom:10px"><span class="mut">${open.length} pending</span><span class="sp"></span>${over?`<button id="rovr" class="s">Move ${over} overdue to today</button>`:''}<button id="ar" class="s">Add revision</button></div>${tbl(['Chapter','Round','Due','Status',''],open.slice(0,40).map(x=>`<tr><td>${esc(cn[x.chapterId]?cn[x.chapterId].name:(x.title||x.chapterId||'—'))}${cn[x.chapterId]?`<br><span class="mut">${esc(cn[x.chapterId].subject)}</span>`:''}</td><td>${x.round||'—'}</td><td>${esc(x.dueDate||'')}</td><td>${x.dueDate<t0?'<span class="badge r">Overdue</span>':x.dueDate===t0?'<span class="badge a">Today</span>':'<span class="badge">Upcoming</span>'}</td><td style="white-space:nowrap"><button class="s" data-rdone="${x.id}">Done</button> <button class="s" data-er="${x.id}">Date</button> <button class="s d" data-d="revisions:${x.id}">Delete</button></td></tr>`))}</div></details>
- <details class="card sec"><summary><span class="sp">Study sessions</span><small>${s.n} total · latest 100</small></summary><div class="sec-body"><div class="row" style="margin-bottom:10px"><span class="mut">Timer + manual + admin sessions</span><span class="sp"></span><button id="as" class="s">Add session</button></div>${tbl(['Date','From – to','Length','Subject / chapter','Type',''],ss.map(x=>`<tr><td>${esc(x.date)}</td><td>${x.start&&x.end?hm(x.start)+' – '+hm(x.end):'<span class="mut">not recorded</span>'}</td><td>${dur(x.minutes)}</td><td>${esc(x.subject||'—')}${x.chapter?' · '+esc(x.chapter):''}</td><td><span class="badge">${esc(x.type||'Study')}</span> <span class="mut">${esc(x.src||'')}</span></td><td style="white-space:nowrap"><button class="s" data-es="${x.id}">Edit</button> <button class="s d" data-d="studySessions:${x.id}">Delete</button></td></tr>`))}</div></details>
- <details class="card sec"><summary><span class="sp">Timetable</span><small>${(d.timeBlocks||[]).length} blocks</small></summary><div class="sec-body"><div class="row" style="margin-bottom:10px"><span class="mut">One-off and repeating time blocks</span><span class="sp"></span><button id="ab" class="s">Add block</button></div>${tbl(['Time','Title / subject','Kind','Schedule',''],(d.timeBlocks||[]).slice(0,50).map(x=>`<tr><td>${esc(x.start||'')} – ${esc(x.end||'')}</td><td><b>${esc(x.title||x.chapter||x.kind||'Block')}</b>${x.subject?`<br><span class="mut">${esc(x.subject)}${x.chapter?' · '+esc(x.chapter):''}</span>`:''}</td><td><span class="badge">${esc(x.kind||'Study')}</span></td><td>${x.repeat==='days'?'Repeats ('+(x.days||[]).map(n=>['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][n]).join(',')+')':esc(x.date||'—')}</td><td><button class="s d" data-d="timeBlocks:${x.id}">Delete</button></td></tr>`))}</div></details>
- <details class="card sec"><summary><span class="sp">Profile and targets</span><small>${esc(se.targetExam||'—')} · ${se.dailyStudyHours!=null?se.dailyStudyHours+'h/day':'—'}</small></summary><div class="sec-body"><div class="kv">${[['Exam',se.targetExam],['JEE Main',se.jeeMainDate],['JEE Advanced',se.jeeAdvancedDate],['Daily study',se.dailyStudyHours!=null?se.dailyStudyHours+'h':null],['Daily questions',se.dailyQuestionTarget],['Daily revisions',se.dailyRevisionTarget],['Pomodoro',se.pomodoroMinutes?se.pomodoroMinutes+' / '+se.pomodoroBreak+' min':null],['Streak minimum',Math.max(60,Number(se.minStudyMinutesForStreak)||60)+' min'],['Leaderboard',onLb?'Enabled':'Off'],['Study group',curGrp?`${curGrp.name} (${curGrp.code})`:'None'],['Goal',g?(GOAL_LABELS[g.type]||g.type)+': '+g.value+(g.dream?' (dream '+g.dream+')':''):null],['Target college',se.targetCollegeId==='custom'?(se.customCollegeName||'Custom'):(COLLEGES[se.targetCollegeId]||se.targetCollegeId||null)],['App installed',ai.tracked?(ai.installed?`Yes (${ai.mode} · ${ai.device})`:`No (Browser · ${ai.device})`):'Not synced yet'],['App look',[se.theme,se.accent].filter(Boolean).join(' / ')],['Time blocks',(d.timeBlocks||[]).length]].map(([k,x])=>`<div><span>${k}</span><b>${esc(x==null||x===''?'—':x)}</b></div>`).join('')}</div></div></details>`;
- const go=async f=>{try{await f();render()}catch(e){toast('Failed: '+e.message)}};
+ <details class="card sec" data-dkey="st-rev"><summary><span class="sp">Revisions</span><small>${over} overdue · ${dueT} today · ${rv.filter(r=>r.completed).length} done</small></summary><div class="sec-body"><div class="row" style="margin-bottom:10px"><span class="mut">${open.length} pending</span><span class="sp"></span>${over?`<button id="rovr" class="s">Move ${over} overdue to today</button>`:''}<button id="ar" class="s">Add revision</button></div>${tbl(['Chapter','Round','Due','Status',''],open.slice(0,40).map(x=>`<tr><td>${esc(cn[x.chapterId]?cn[x.chapterId].name:(x.title||x.chapterId||'—'))}${cn[x.chapterId]?`<br><span class="mut">${esc(cn[x.chapterId].subject)}</span>`:''}</td><td>${x.round||'—'}</td><td>${esc(x.dueDate||'')}</td><td>${x.dueDate<t0?'<span class="badge r">Overdue</span>':x.dueDate===t0?'<span class="badge a">Today</span>':'<span class="badge">Upcoming</span>'}</td><td style="white-space:nowrap"><button class="s" data-rdone="${x.id}">Done</button> <button class="s" data-er="${x.id}">Date</button> <button class="s d" data-d="revisions:${x.id}">Delete</button></td></tr>`))}</div></details>
+ <details class="card sec" data-dkey="st-sess"><summary><span class="sp">Study sessions</span><small>${s.n} total · latest 100</small></summary><div class="sec-body"><div class="row" style="margin-bottom:10px"><span class="mut">Timer + manual + admin sessions</span><span class="sp"></span><button id="as" class="s">Add session</button></div>${tbl(['Date','From – to','Length','Subject / chapter','Type',''],ss.map(x=>`<tr><td>${esc(x.date)}</td><td>${x.start&&x.end?hm(x.start)+' – '+hm(x.end):'<span class="mut">not recorded</span>'}</td><td>${dur(x.minutes)}</td><td>${esc(x.subject||'—')}${x.chapter?' · '+esc(x.chapter):''}</td><td><span class="badge">${esc(x.type||'Study')}</span> <span class="mut">${esc(x.src||'')}</span></td><td style="white-space:nowrap"><button class="s" data-es="${x.id}">Edit</button> <button class="s d" data-d="studySessions:${x.id}">Delete</button></td></tr>`))}</div></details>
+ <details class="card sec" data-dkey="st-tt"><summary><span class="sp">Timetable</span><small>${(d.timeBlocks||[]).length} blocks</small></summary><div class="sec-body"><div class="row" style="margin-bottom:10px"><span class="mut">One-off and repeating time blocks</span><span class="sp"></span><button id="ab" class="s">Add block</button></div>${tbl(['Time','Title / subject','Kind','Schedule',''],(d.timeBlocks||[]).slice(0,50).map(x=>`<tr><td>${esc(x.start||'')} – ${esc(x.end||'')}</td><td><b>${esc(x.title||x.chapter||x.kind||'Block')}</b>${x.subject?`<br><span class="mut">${esc(x.subject)}${x.chapter?' · '+esc(x.chapter):''}</span>`:''}</td><td><span class="badge">${esc(x.kind||'Study')}</span></td><td>${x.repeat==='days'?'Repeats ('+(x.days||[]).map(n=>['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][n]).join(',')+')':esc(x.date||'—')}</td><td><button class="s d" data-d="timeBlocks:${x.id}">Delete</button></td></tr>`))}</div></details>
+ <details class="card sec" data-dkey="st-prof"><summary><span class="sp">Profile and targets</span><small>${esc(se.targetExam||'—')} · ${se.dailyStudyHours!=null?se.dailyStudyHours+'h/day':'—'}</small></summary><div class="sec-body"><div class="kv">${[['Exam',se.targetExam],['JEE Main',se.jeeMainDate],['JEE Advanced',se.jeeAdvancedDate],['Daily study',se.dailyStudyHours!=null?se.dailyStudyHours+'h':null],['Daily questions',se.dailyQuestionTarget],['Daily revisions',se.dailyRevisionTarget],['Pomodoro',se.pomodoroMinutes?se.pomodoroMinutes+' / '+se.pomodoroBreak+' min':null],['Streak minimum',Math.max(60,Number(se.minStudyMinutesForStreak)||60)+' min'],['Leaderboard',onLb?'Enabled':'Off'],['Study group',curGrp?`${curGrp.name} (${curGrp.code})`:'None'],['Goal',g?(GOAL_LABELS[g.type]||g.type)+': '+g.value+(g.dream?' (dream '+g.dream+')':''):null],['Target college',se.targetCollegeId==='custom'?(se.customCollegeName||'Custom'):(COLLEGES[se.targetCollegeId]||se.targetCollegeId||null)],['App installed',ai.tracked?(ai.installed?`Yes (${ai.mode} · ${ai.device})`:`No (Browser · ${ai.device})`):'Not synced yet'],['App look',[se.theme,se.accent].filter(Boolean).join(' / ')],['Time blocks',(d.timeBlocks||[]).length]].map(([k,x])=>`<div><span>${k}</span><b>${esc(x==null||x===''?'—':x)}</b></div>`).join('')}</div></div></details>`;
+ const go=async f=>{try{const sy=window.scrollY;await f();render();scrollTo(0,sy)}catch(e){toast('Failed: '+e.message)}};
  $('#bk').onclick=()=>{S.open=null;render()};$('#nt').onclick=()=>sendNotice([u]);
  $('#rn').onclick=async()=>{const r=await ask('Rename student',[{l:'Name',v:nm(u,d)}]);if(r&&r[0])go(async()=>{await mutate(u,x=>setSet(x,'studentName',r[0]));
   await db.collection('leaderboard').doc(u).update({name:r[0]}).catch(()=>{});
@@ -582,10 +627,13 @@ function student(v){const u=S.open,d=S.users[u];if(!d){S.open=null;return render
  v.querySelectorAll('[data-et]').forEach(b=>b.onclick=async()=>{const t0x=tests.find(x=>x.id===b.dataset.et);if(!t0x)return;
   const r=await ask('Edit test',[{l:'Date',t:'date',v:t0x.date||''},{l:'Test name',v:t0x.name||''},{l:'Physics',t:'number',v:t0x.physics??''},{l:'Chemistry',t:'number',v:t0x.chemistry??''},{l:'Maths',t:'number',v:t0x.maths??''},{l:'Total',t:'number',v:t0x.total??''},{l:'Percentile',t:'number',v:t0x.percentile??''}],'Save');
   if(!r||!r[1])return;const n=i=>r[i]===''?null:+r[i],p=n(2),c=n(3),m=n(4);let tot=n(5);if(p!==null||c!==null||m!==null)tot=(p||0)+(c||0)+(m||0);
-  go(()=>mutate(u,x=>{const y=(x.tests||[]).find(z=>z.id===t0x.id);if(y){Object.assign(y,{date:r[0],name:r[1],physics:p,chemistry:c,maths:m,total:tot,percentile:n(6),percentileEstimated:false,_u:Date.now()})}}))});
+  let pc=n(6),est=!!t0x.percentileEstimated;
+  if(pc===null&&t0x.type==='JEE Main'&&tot!==null){pc=estPct(tot);est=true}
+  else if(pc!==(t0x.percentile??null)){est=false}
+  go(()=>mutate(u,x=>{const y=(x.tests||[]).find(z=>z.id===t0x.id);if(y){Object.assign(y,{date:r[0],name:r[1],physics:p,chemistry:c,maths:m,total:tot,percentile:pc,percentileEstimated:est,_u:Date.now()})}}))});
  v.querySelectorAll('[data-es]').forEach(b=>b.onclick=async()=>{const s0=ss.find(x=>x.id===b.dataset.es);if(!s0)return;
   const r=await ask('Edit study session',[{l:'Date',t:'date',v:s0.date||''},{l:'Minutes',t:'number',v:Math.round(+s0.minutes||0)},{l:'Subject',o:['',...SUBS],v:s0.subject||''},{l:'Chapter',v:s0.chapter||''},{l:'Type',o:['Study','Practice','Revision','Mock'],v:s0.type||'Study'}],'Save');
-  if(r&&+r[1]>0)go(()=>mutate(u,x=>{const y=(x.studySessions||[]).find(z=>z.id===s0.id);if(y){Object.assign(y,{date:r[0],minutes:+r[1],subject:r[2],chapter:r[3],type:r[4],_u:Date.now()})}}))});
+  if(r&&+r[1]>0)go(async()=>{await mutate(u,x=>{const y=(x.studySessions||[]).find(z=>z.id===s0.id);if(y){Object.assign(y,{date:r[0],minutes:+r[1],subject:r[2],chapter:r[3],type:r[4],_u:Date.now()})}});await syncUserBoardAndGroup(u)})});
  $('#bjson').onclick=()=>exportStudentJson(u);
  $('#rjson').onclick=()=>importStudentJson(u);
  $('#sgoal').onclick=async()=>{const r=await ask('Set / edit student goal',[{l:'Goal type',o:[{v:'',l:'None (remove goal)'},{v:'main_pct',l:'JEE Main percentile'},{v:'main_rank',l:'JEE Main AIR'},{v:'adv_rank',l:'JEE Advanced AIR'}],v:g?g.type:''},{l:'Target value (percentile or rank)',t:'number',v:g?g.value:''},{l:'Dream college / branch (optional)',v:g?(g.dream||''):''}],'Save goal');
@@ -619,7 +667,7 @@ function student(v){const u=S.open,d=S.users[u];if(!d){S.open=null;return render
   go(()=>add(u,'tests',{date:r[0],name:r[1],type:r[2],physics:p,chemistry:c,maths:m,total:tot,totalQuestions:null,questions:0,timeTaken:0,percentile:pc,percentileEstimated:est,correct:0,wrong:0}))};
  $('#ac').onclick=async()=>{const r=await ask('Add chapter',[{l:'Subject',o:SUBS},{l:'Chapter name'}]);
   if(r&&r[1])go(()=>add(u,'chapters',{subject:r[0],name:r[1],status:'Not Started',notesDone:false,questionsDone:false,pyqsDone:false,revisionStatus:'Not Started',confidence:'Average',order:(d.chapters||[]).filter(c=>c.subject===r[0]).length}))};
- v.querySelectorAll('[data-d]').forEach(b=>b.onclick=async()=>{const[c,id]=b.dataset.d.split(':');if(await sure('Delete this item?'))go(()=>del(u,c,id))});
+ v.querySelectorAll('[data-d]').forEach(b=>b.onclick=async()=>{const[c,id]=b.dataset.d.split(':');if(await sure('Delete this item?'))go(async()=>{await del(u,c,id);if(c==='studySessions')await syncUserBoardAndGroup(u)})});
  v.querySelectorAll('[data-st]').forEach(s=>s.onchange=()=>go(()=>mutate(u,x=>{const c=x.chapters.find(c=>c.id===s.dataset.st);if(!c)return;
   c.status=s.value;c._u=Date.now();
   if(s.value==='Completed'||s.value==='Revised'){c.notesDone=c.questionsDone=true;if(!c.completedOn)c.completedOn=ymd(new Date())}
@@ -636,14 +684,14 @@ function board(v){const w=weekStart(),rows=S.lb.filter(isCurWeekLb).sort((a,b)=>
   if(r&&r[0]){try{await forceToBoard(r[0],r[1]===''?null:+r[1]);await load();toast('Student added to leaderboard');render()}catch(e){toast('Failed: '+e.message)}}};
  $('#lbSync').onclick=async()=>{if(!rows.length){toast('Leaderboard is empty');return}
   if(!await sure(`Recalculate verified timer minutes for all ${rows.length} ranked students?`))return;
-  try{for(const x of rows){if(S.users[x.id])await db.collection('leaderboard').doc(x.id).update({name:nm(x.id,S.users[x.id]).slice(0,30),weekMinutes:lbTimerMins(S.users[x.id]),week:w,updated:Date.now()})}await load();toast('Leaderboard synced with verified timer mins');render()}catch(e){toast('Failed: '+e.message)}};
+  try{for(const x of rows){if(S.users[x.id])await db.collection('leaderboard').doc(x.id).update({name:nm(x.id,S.users[x.id]).slice(0,30),weekMinutes:lbTimerMins(S.users[x.id]),week:w,updated:Date.now(),adminEdited:false})}await load();toast('Leaderboard synced with verified timer mins');render()}catch(e){toast('Failed: '+e.message)}};
  $('#lbClr').onclick=async()=>{if(!S.lb.length){toast('Leaderboard is already empty');return}
   if(!await sure(`Remove all ${S.lb.length} entries from the leaderboard?`))return;
   try{for(const x of S.lb)await db.collection('leaderboard').doc(x.id).delete();await load();toast('Leaderboard cleared');render()}catch(e){toast('Failed: '+e.message)}};
  $('#lbAll').onclick=async()=>{const missing=Object.keys(S.users).filter(u=>!onSet.has(u));if(!missing.length){toast('All students are already on the leaderboard');return}
   if(!await sure(`Force-add all ${missing.length} remaining students to this week’s leaderboard?`))return;
   try{for(const u of missing)await forceToBoard(u,null);await load();toast(`Added ${missing.length} students to leaderboard`);render()}catch(e){toast('Failed: '+e.message)}};
- v.querySelectorAll('[data-e]').forEach(b=>b.onclick=async()=>{const r=await ask('Set weekly minutes',[{l:'Minutes',t:'number',v:S.lb.find(x=>x.id===b.dataset.e).weekMinutes}]);if(r){await db.collection('leaderboard').doc(b.dataset.e).update({weekMinutes:Math.max(0,+r[0]||0),week:w,updated:Date.now()});await load();render()}});
+ v.querySelectorAll('[data-e]').forEach(b=>b.onclick=async()=>{const r=await ask('Set weekly minutes',[{l:'Minutes',t:'number',v:S.lb.find(x=>x.id===b.dataset.e).weekMinutes}]);if(r){await db.collection('leaderboard').doc(b.dataset.e).update({weekMinutes:Math.max(0,+r[0]||0),week:w,updated:Date.now(),adminEdited:true});await load();render()}});
  v.querySelectorAll('[data-r]').forEach(b=>b.onclick=async()=>{if(await sure('Remove from leaderboard?')){await dropFromBoard(b.dataset.r);await load();render()}})}
 async function groups(v){const w=weekStart(),ws=new Date(w+'T00:00:00').getTime(),wt=g=>g.weekOf===w?(g.weekTotal||0):0,mc=g=>g.weekOf===w?(g.memberCount||0):0;
  const sorted=S.groups.slice().sort((a,b)=>wt(b)-wt(a));
@@ -662,7 +710,9 @@ async function groups(v){const w=weekStart(),ws=new Date(w+'T00:00:00').getTime(
   const r=await ask('Add student to '+((S.groups.find(x=>x.id===id)||{}).name||id),[{l:'Select student',o:opts},{l:'Weekly minutes (leave blank for auto timer mins)',t:'number'}],'Add member');
   if(r&&r[0]){try{await addUserToGroup(r[0],id,r[1]===''?null:+r[1]);await load();toast('Member added to group');render()}catch(e){toast('Failed: '+e.message)}}});
  v.querySelectorAll('[data-m]').forEach(b=>b.onclick=async()=>{const id=b.dataset.m,box=document.getElementById('g-'+id)?.querySelector('.gm');if(!box)return;
+  if(box.dataset.open==='1'){box.innerHTML='';box.dataset.open='0';b.textContent='Members';return}
   const m=await db.collection('groups').doc(id).collection('members').get();
+  box.dataset.open='1';b.textContent='Hide members';
   box.innerHTML=tbl(['Member','Time',''],m.docs.map(x=>{const md=x.data(),act=Number(md.updated)>=ws;return `<tr><td>${S.users[x.id]?`<a href="#" data-go="${x.id}" style="color:var(--accent-ink);font-weight:600">${esc(md.name)}</a>`:esc(md.name)}</td><td>${dur(act?(md.weekMinutes||0):0)}</td><td><button class="s d" data-u="${x.id}">Remove</button></td></tr>`}));
   box.querySelectorAll('[data-go]').forEach(a=>a.onclick=e=>{e.preventDefault();S.open=a.dataset.go;render();scrollTo(0,0)});
   box.querySelectorAll('[data-u]').forEach(r=>r.onclick=async()=>{if(await sure('Remove member from group?')){await removeUserFromGroup(r.dataset.u,id);await load();render()}})});
@@ -685,17 +735,20 @@ function requestsView(v){let list=S.requests.slice().sort((a,b)=>(b.updated||0)-
    <div class="row" style="margin-top:8px"><input data-rqi="${r.id}" placeholder="Write a reply to student…" style="flex:1"><button class="s p" data-rqs="${r.id}">Send</button></div></div>`}).join('')||'<div class="card mut">No requests match this filter.</div>');
  v.querySelectorAll('[data-rf]').forEach(b=>b.onclick=()=>{S.rflt=b.dataset.rf;requestsView(v)});
  v.querySelectorAll('[data-o]').forEach(a=>a.onclick=e=>{e.preventDefault();S.open=a.dataset.o;render();scrollTo(0,0)});
- v.querySelectorAll('[data-rst]').forEach(s=>s.onchange=async()=>{try{await db.collection('requests').doc(s.dataset.rst).update({status:s.value,updated:Date.now(),sRead:false,aRead:true});toast('Status updated to '+s.value)}catch(e){toast('Failed: '+e.message)}});
- v.querySelectorAll('[data-rqs]').forEach(b=>b.onclick=async()=>{const txt=v.querySelector(`[data-rqi="${b.dataset.rqs}"]`).value.trim();if(!txt)return;
-  try{await db.collection('requests').doc(b.dataset.rqs).update({thread:firebase.firestore.FieldValue.arrayUnion({from:'admin',text:txt,t:Date.now()}),updated:Date.now(),sRead:false,aRead:true})}catch(e){toast('Failed: '+e.message)}});
+ v.querySelectorAll('[data-rst]').forEach(s=>s.onchange=async()=>{const r=S.requests.find(x=>x.id===s.dataset.rst);try{await db.collection('requests').doc(s.dataset.rst).update({status:s.value,updated:Date.now(),sRead:false,aRead:true});if(r&&r.uid)sendPushToUids([r.uid],`Request ${s.value}`,r.title||'Your request status was updated');toast('Status updated to '+s.value)}catch(e){toast('Failed: '+e.message)}});
+ v.querySelectorAll('[data-rqi]').forEach(inp=>inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();const btn=v.querySelector(`[data-rqs="${inp.dataset.rqi}"]`);if(btn)btn.click()}});
+ v.querySelectorAll('[data-rqs]').forEach(b=>b.onclick=async()=>{const inp=v.querySelector(`[data-rqi="${b.dataset.rqs}"]`),txt=inp.value.trim(),r=S.requests.find(x=>x.id===b.dataset.rqs);if(!txt)return;
+  try{await db.collection('requests').doc(b.dataset.rqs).update({thread:firebase.firestore.FieldValue.arrayUnion({from:'admin',text:txt,t:Date.now()}),updated:Date.now(),sRead:false,aRead:true});inp.value='';if(r&&r.uid)sendPushToUids([r.uid],`Reply: ${r.title||'Your request'}`,txt);toast('Reply sent')}catch(e){toast('Failed: '+e.message)}});
  v.querySelectorAll('[data-rdel]').forEach(b=>b.onclick=async()=>{if(await sure('Delete this request thread?'))db.collection('requests').doc(b.dataset.rdel).delete()});
  v.querySelectorAll('[data-gdok]').forEach(b=>b.onclick=async()=>{const r=S.requests.find(x=>x.id===b.dataset.gdok);if(!r)return;
   if(!await sure(`Approve deletion and permanently delete group "${r.groupName||r.groupCode}" (${r.groupCode}) and remove all members?`))return;
   try{await deleteGroupById(r.groupCode);
    await db.collection('requests').doc(r.id).update({status:'Approved',updated:Date.now(),sRead:false,aRead:true,thread:firebase.firestore.FieldValue.arrayUnion({from:'admin',text:'Approved: Group has been deleted.',t:Date.now()})});
+   if(r.uid)sendPushToUids([r.uid],'Group deletion approved',`Group ${r.groupName||r.groupCode} has been deleted.`);
    await load();toast('Group deleted and request approved');render()}catch(e){toast('Failed: '+e.message)}});
  v.querySelectorAll('[data-gdno]').forEach(b=>b.onclick=async()=>{const r=S.requests.find(x=>x.id===b.dataset.gdno);if(!r)return;
-  try{await db.collection('requests').doc(r.id).update({status:'Rejected',updated:Date.now(),sRead:false,aRead:true,thread:firebase.firestore.FieldValue.arrayUnion({from:'admin',text:'Group deletion request was rejected.',t:Date.now()})});toast('Request rejected')}catch(e){toast('Failed: '+e.message)}});
+  try{await db.collection('requests').doc(r.id).update({status:'Rejected',updated:Date.now(),sRead:false,aRead:true,thread:firebase.firestore.FieldValue.arrayUnion({from:'admin',text:'Group deletion request was rejected.',t:Date.now()})});
+   if(r.uid)sendPushToUids([r.uid],'Group deletion rejected',`Your request to delete ${r.groupName||r.groupCode} was rejected.`);toast('Request rejected')}catch(e){toast('Failed: '+e.message)}});
  list.filter(r=>!r.aRead).forEach(r=>db.collection('requests').doc(r.id).update({aRead:true}).catch(()=>{}))}
 
 /* ===== Reviews (feature-wise averages + every student's review) ===== */
@@ -713,20 +766,123 @@ function reviewsView(v){const revs=S.reviews.slice().sort((a,b)=>(b.updated||0)-
  v.querySelectorAll('[data-o]').forEach(a=>a.onclick=e=>{e.preventDefault();S.open=a.dataset.o;render();scrollTo(0,0)});
  v.querySelectorAll('[data-rvdel]').forEach(b=>b.onclick=async()=>{if(await sure('Delete this student’s review?')){await db.collection('reviews').doc(b.dataset.rvdel).delete();await load();render()}})}
 
-/* ===== Notices (what students see: a popup in their app, they can reply here) ===== */
-function notices(v){let ns=S.notices.slice().sort((a,b)=>(b.updated||0)-(a.updated||0));
- if(S.nflt==='unread')ns=ns.filter(n=>!n.aRead);else if(S.nflt==='unseen')ns=ns.filter(n=>!n.sRead);
- v.innerHTML=`<div class="card"><div class="row" style="margin-bottom:8px"><h3 class="sp" style="margin:0">Notices and replies<small>${S.notices.length} threads</small></h3><div class="seg">${[['all','All'],['unread','Unread replies'],['unseen','Not seen']].map(([k,l])=>`<button data-nf="${k}" class="${S.nflt===k?'on':''}">${l}</button>`).join('')}</div>${unread()?'<button class="s" id="markRead">Mark all read</button>':''}</div><p class="mut" style="margin:0">Send a notice from a student’s page, or to everyone from the Students tab. Students see it as a popup in their app and can reply here.</p></div>`+
- (ns.map(n=>{const d=S.users[n.uid];return `<div class="card"><div class="row"><div class="sp">${n.aRead?'':'<span class="dot"></span>'}<b>${esc(n.title)}</b> <span class="mut">to ${d?`<a href="#" data-o="${n.uid}" style="color:var(--accent-ink)">${esc(nm(n.uid,d))}</a>`:esc(n.uid.slice(0,8))}</span> <span class="badge ${n.sRead?'g':'a'}">${n.sRead?'seen':'not seen yet'}</span></div><button class="s d" data-n="${n.id}">Delete</button></div>
- ${(n.thread||[]).map(m=>`<div class="msg ${m.from==='admin'?'a':''}">${esc(m.text)}<small>${m.from==='admin'?'You':'Student'} · ${new Date(m.t).toLocaleString()}</small></div>`).join('')}
- <div class="row" style="margin-top:8px"><input data-i="${n.id}" placeholder="Write a reply" style="flex:1"><button class="s p" data-s="${n.id}">Send</button></div></div>`}).join('')||'<div class="card mut">No notices sent yet.</div>');
- v.querySelectorAll('[data-o]').forEach(a=>a.onclick=e=>{e.preventDefault();S.open=a.dataset.o;render();scrollTo(0,0)});
- v.querySelectorAll('[data-s]').forEach(b=>b.onclick=async()=>{const i=v.querySelector(`[data-i="${b.dataset.s}"]`).value.trim();if(!i)return;
-  try{await db.collection('notices').doc(b.dataset.s).update({thread:firebase.firestore.FieldValue.arrayUnion({from:'admin',text:i,t:Date.now()}),updated:Date.now(),sRead:false,aRead:true})}catch(e){toast('Failed: '+e.message)}});
- v.querySelectorAll('[data-n]').forEach(b=>b.onclick=async()=>{if(await sure('Delete this notice thread?'))db.collection('notices').doc(b.dataset.n).delete()});
- v.querySelectorAll('[data-nf]').forEach(b=>b.onclick=()=>{S.nflt=b.dataset.nf;notices(v)});
+/* ===== Notices (WhatsApp-style Inbox + Grouped Broadcasts) ===== */
+function shortTime(ms){if(!ms)return '';const diff=Date.now()-ms;if(diff<60000)return 'now';if(diff<3600000)return Math.floor(diff/60000)+'m';if(diff<86400000)return Math.floor(diff/3600000)+'h';const d=new Date(ms);return d.toLocaleDateString([],{month:'short',day:'numeric'})}
+async function openQuickNoticeModal(){
+ const opts=[{v:'__all__',l:`All students (${Object.keys(S.users).length})`},{v:'__inact__',l:'Inactive 3d+ students'},{v:'__br__',l:'Browser-only (not installed)'},...studentOpts()];
+ const r=await ask('Send Notice to…',[{l:'Recipient',o:opts}],'Next');
+ if(!r||!r[0])return;
+ let uids=[];
+ if(r[0]==='__all__')uids=Object.keys(S.users);
+ else if(r[0]==='__inact__')uids=Object.entries(S.users).filter(([u,d])=>{const s=sum(d);return s.idle===null||s.idle>=3}).map(([u])=>u);
+ else if(r[0]==='__br__')uids=Object.entries(S.users).filter(([u,d])=>{const a=appInst(d);return a.tracked&&!a.installed}).map(([u])=>u);
+ else uids=[r[0]];
+ sendNotice(uids);
+}
+function notices(v){
+ const allSorted=S.notices.slice().sort((a,b)=>(b.updated||b.created||0)-(a.updated||a.created||0));
+ const hasStudentReply=n=>(n.thread||[]).some(m=>m.from!=='admin');
+ const repliedCnt=allSorted.filter(hasStudentReply).length,unseenCnt=allSorted.filter(n=>!n.sRead).length,unrCnt=unread();
+ const topBar=`<div class="card" style="padding:12px 16px"><div class="row">
+  <h3 class="sp" style="margin:0">Notices<small>${allSorted.length} total · ${repliedCnt} replied · ${unseenCnt} unseen</small></h3>
+  <div class="seg"><button data-nv="inbox" class="${S.nview==='inbox'?'on':''}">Inbox</button><button data-nv="broadcasts" class="${S.nview==='broadcasts'?'on':''}">Broadcasts</button></div>
+  ${unrCnt?'<button class="s" id="markRead">Mark all read</button>':''}
+  <button class="s p" id="newNot">+ Send Notice</button>
+ </div></div>`;
+
+ if(S.nview==='broadcasts'){
+  const byTitle=new Map();
+  allSorted.forEach(n=>{const k=(n.title||'Notice from admin').trim();if(!byTitle.has(k))byTitle.set(k,[]);byTitle.get(k).push(n)});
+  const groups=[...byTitle.entries()].map(([title,items])=>({title,items,seen:items.filter(x=>x.sRead).length,replied:items.filter(hasStudentReply).length,unread:items.filter(x=>!x.aRead).length,latest:Math.max(...items.map(x=>x.updated||x.created||0)),firstMsg:(items[0].thread&&items[0].thread[0]&&items[0].thread[0].text)||''})).sort((a,b)=>b.latest-a.latest);
+  v.innerHTML=topBar+(groups.map((g,gi)=>{const sp=pct(g.seen,g.items.length);
+   return `<details class="card sec" data-dkey="nb-${gi}"><summary>
+    <div class="sp" style="min-width:0">${g.unread?'<span class="dot"></span>':''}<b>${esc(g.title)}</b><br><small style="font-weight:400">${esc(g.firstMsg.slice(0,95))}${g.firstMsg.length>95?'…':''}</small></div>
+    <span class="badge">${g.items.length} sent</span>
+    <span class="badge g">${g.seen}/${g.items.length} seen (${sp}%)</span>
+    ${g.replied?`<span class="badge a">💬 ${g.replied} replied</span>`:''}
+    <span class="mut" style="font-size:11px">${shortTime(g.latest)}</span>
+   </summary><div class="sec-body">
+    <div class="row" style="margin-bottom:10px"><div class="sp"><div class="bar"><i style="width:${sp}%;background:var(--green)"></i></div></div><button class="s d" data-bdel="${gi}">Delete all (${g.items.length})</button></div>
+    ${tbl(['Student','Status','Replies',''],g.items.map(n=>{const d=S.users[n.uid],stRep=(n.thread||[]).filter(m=>m.from!=='admin').length;
+     return `<tr><td>${n.aRead?'':'<span class="dot"></span>'}<b>${esc(d?nm(n.uid,d):n.uid.slice(0,8))}</b></td><td><span class="badge ${n.sRead?'g':'a'}">${n.sRead?'Seen':'Not seen'}</span></td><td>${stRep?`<span class="badge">${stRep} repl${stRep===1?'y':'ies'}</span>`:'<span class="mut">—</span>'}</td><td style="white-space:nowrap"><button class="s p" data-openchat="${n.id}">Open chat</button> <button class="s d" data-n="${n.id}">Delete</button></td></tr>`}))}
+   </div></details>`}).join('')||'<div class="card mut">No notices sent yet.</div>');
+  v.querySelectorAll('[data-nv]').forEach(b=>b.onclick=()=>{S.nview=b.dataset.nv;render()});
+  if($('#newNot'))$('#newNot').onclick=openQuickNoticeModal;
+  if($('#markRead'))$('#markRead').onclick=async()=>{for(const n of S.notices.filter(x=>!x.aRead))await db.collection('notices').doc(n.id).update({aRead:true}).catch(()=>{});toast('All marked read')};
+  v.querySelectorAll('[data-openchat]').forEach(b=>b.onclick=()=>{S.nview='inbox';S.nflt='all';S.nq='';S.nopen=b.dataset.openchat;render()});
+  v.querySelectorAll('[data-n]').forEach(b=>b.onclick=async()=>{if(await sure('Delete this notice thread?'))db.collection('notices').doc(b.dataset.n).delete()});
+  v.querySelectorAll('[data-bdel]').forEach(b=>b.onclick=async()=>{const grp=groups[+b.dataset.bdel];if(!grp)return;
+   if(!await sure(`Delete all ${grp.items.length} notices titled "${grp.title}"?`))return;
+   try{for(let i=0;i<grp.items.length;i+=200){const bt=db.batch();grp.items.slice(i,i+200).forEach(x=>bt.delete(db.collection('notices').doc(x.id)));await bt.commit()}toast('Broadcast deleted')}catch(e){toast('Failed: '+e.message)}});
+  return;
+ }
+
+ const nq=S.nq.trim().toLowerCase();
+ let ns=allSorted;
+ if(S.nflt==='unread')ns=ns.filter(n=>!n.aRead);
+ else if(S.nflt==='replied')ns=ns.filter(hasStudentReply);
+ else if(S.nflt==='unseen')ns=ns.filter(n=>!n.sRead);
+ if(nq)ns=ns.filter(n=>{const d=S.users[n.uid],sn=(d?nm(n.uid,d):n.uid||'').toLowerCase(),last=(n.thread||[]).map(m=>m.text||'').join(' ').toLowerCase();return sn.includes(nq)||(n.title||'').toLowerCase().includes(nq)||last.includes(nq)});
+
+ let cur=S.nopen?S.notices.find(x=>x.id===S.nopen):null;
+ if(!cur&&window.innerWidth>760&&ns.length){cur=ns[0];S.nopen=cur.id}
+ if(cur&&!cur.aRead)db.collection('notices').doc(cur.id).update({aRead:true}).catch(()=>{});
+
+ const curD=cur?S.users[cur.uid]:null,curNm=cur?(curD?nm(cur.uid,curD):cur.uid.slice(0,8)):'';
+ v.innerHTML=topBar+`<div class="nbox${cur?' chat-open':''}">
+  <div class="nlist">
+   <div class="nlist-top">
+    <input id="nq" placeholder="Search student, title or message…" value="${esc(S.nq)}" style="padding:8px 11px;font-size:13px;margin-bottom:8px">
+    <div class="seg" style="width:100%">${[['all','All'],['unread',`Unread${unrCnt?' ('+unrCnt+')':''}`],['replied','Replied'],['unseen','Unseen']].map(([k,l])=>`<button data-nf="${k}" class="${S.nflt===k?'on':''}" style="flex:1;padding:5px 6px;font-size:11.5px">${l}</button>`).join('')}</div>
+   </div>
+   <div class="nlist-scr">${ns.map(n=>{const d=S.users[n.uid],sn=d?nm(n.uid,d):n.uid.slice(0,8),th=n.thread||[],last=th[th.length-1],stRep=th.filter(m=>m.from!=='admin').length,isSel=cur&&cur.id===n.id;
+    return `<div class="nrow${isSel?' on':''}${!n.aRead?' unr':''}" data-sel="${n.id}">
+     <div class="nav">${esc(sn.trim().charAt(0).toUpperCase()||'S')}</div>
+     <div class="nb">
+      <div class="ntop">${n.aRead?'':'<span class="dot" style="margin-right:2px"></span>'}<span class="nnm">${esc(sn)}</span><span class="ntm">${shortTime(n.updated||n.created)}</span></div>
+      <div class="ntit">${esc(n.title||'Notice')}</div>
+      <div class="npre">${last?(last.from==='admin'?'You: ':'')+esc(last.text):'—'}</div>
+      <div class="nmeta"><span class="nchip ${n.sRead?'g':'a'}">${n.sRead?'Seen':'Unseen'}</span>${stRep?`<span class="nchip p">💬 ${stRep}</span>`:''}</div>
+     </div>
+    </div>`}).join('')||'<p class="mut" style="padding:20px;text-align:center;margin:0">No notices match.</p>'}</div>
+  </div>
+  <div class="nchat">${cur?`
+   <div class="nchat-hd">
+    <button class="s nback" id="nBack">←</button>
+    <div class="av" style="width:36px;height:36px;flex:0 0 36px;font-size:14px">${esc(curNm.trim().charAt(0).toUpperCase()||'S')}</div>
+    <div class="sp" style="min-width:0">
+     <div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${curD?`<a href="#" data-o="${cur.uid}" style="color:var(--accent-ink);font-weight:700">${esc(curNm)}</a>`:`<b>${esc(curNm)}</b>`} <span class="badge ${cur.sRead?'g':'a'}" style="font-size:11px;margin-left:4px">${cur.sRead?'Seen':'Not seen'}</span></div>
+     <div class="mut" style="font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(cur.title||'Notice')}</div>
+    </div>
+    <button class="s d" data-n="${cur.id}">Delete</button>
+   </div>
+   <div class="nchat-bd" id="nChatBd">
+    ${(cur.thread||[]).map(m=>`<div class="msg ${m.from==='admin'?'a':''}">${esc(m.text)}<small>${m.from==='admin'?'You':'Student'} · ${new Date(m.t).toLocaleString([],{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})}</small></div>`).join('')}
+   </div>
+   <div class="nchat-ft">
+    <input id="nReplyInp" placeholder="Write a reply to ${esc(curNm)}…" style="flex:1">
+    <button class="p s" id="nReplySend" style="padding:9px 16px">Send</button>
+   </div>`:`<div class="nchat-empty"><div style="font-size:34px;margin-bottom:8px">💬</div><b>Select a notice to read or reply</b><p style="margin:6px 0 0;font-size:12.5px">Switch to <b>Broadcasts</b> to view grouped announcements.</p></div>`}
+  </div>
+ </div>`;
+
+ const bd=$('#nChatBd');if(bd)bd.scrollTop=bd.scrollHeight;
+ v.querySelectorAll('[data-nv]').forEach(b=>b.onclick=()=>{S.nview=b.dataset.nv;render()});
+ if($('#newNot'))$('#newNot').onclick=openQuickNoticeModal;
  if($('#markRead'))$('#markRead').onclick=async()=>{for(const n of S.notices.filter(x=>!x.aRead))await db.collection('notices').doc(n.id).update({aRead:true}).catch(()=>{});toast('All marked read')};
- if(S.nflt!=='unread')ns.filter(n=>!n.aRead).forEach(n=>db.collection('notices').doc(n.id).update({aRead:true}).catch(()=>{}))}
+ if($('#nq'))$('#nq').oninput=e=>{S.nq=e.target.value;const p=e.target.selectionStart;notices(v);const el=$('#nq');if(el){el.focus();el.setSelectionRange(p,p)}};
+ v.querySelectorAll('[data-nf]').forEach(b=>b.onclick=()=>{S.nflt=b.dataset.nf;notices(v)});
+ v.querySelectorAll('[data-sel]').forEach(r=>r.onclick=()=>{S.nopen=r.dataset.sel;notices(v)});
+ if($('#nBack'))$('#nBack').onclick=()=>{S.nopen=null;notices(v)};
+ v.querySelectorAll('[data-o]').forEach(a=>a.onclick=e=>{e.preventDefault();S.open=a.dataset.o;render();scrollTo(0,0)});
+ v.querySelectorAll('[data-n]').forEach(b=>b.onclick=async()=>{if(await sure('Delete this notice thread?')){if(S.nopen===b.dataset.n)S.nopen=null;db.collection('notices').doc(b.dataset.n).delete()}});
+ if($('#nReplySend')&&cur){
+  const doSend=async()=>{const inp=$('#nReplyInp'),txt=inp.value.trim();if(!txt)return;
+   try{await db.collection('notices').doc(cur.id).update({thread:firebase.firestore.FieldValue.arrayUnion({from:'admin',text:txt,t:Date.now()}),updated:Date.now(),sRead:false,aRead:true});inp.value='';if(cur.uid)sendPushToUids([cur.uid],`Reply: ${cur.title||'Notice'}`,txt);toast('Reply sent')}catch(e){toast('Failed: '+e.message)}};
+  $('#nReplySend').onclick=doSend;
+  $('#nReplyInp').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();doSend()}};
+ }
+}
 
 /* ===== Look (theme + accent, same options as the student app) ===== */
 $('#lk').onclick=()=>{const f=$('#mf');
@@ -742,6 +898,7 @@ $('#lk').onclick=()=>{const f=$('#mf');
 let unsub=null,unsubReq=null,unsubPres=null,presTick=null;
 async function boot(){$('#login').hidden=true;$('#app').hidden=false;$('#v').innerHTML='<p class="mut">Loading…</p>';
  try{await load()}catch(e){$('#v').innerHTML='<div class="card">Could not load data: '+esc(e.message)+'. Check the Firestore rules for the admin email.</div>';return}
+ unsub&&unsub();unsubReq&&unsubReq();unsubPres&&unsubPres();clearInterval(presTick);
  unsub=db.collection('notices').onSnapshot(s=>{S.notices=s.docs.map(x=>({id:x.id,...x.data()}));nav();if(S.tab==='notices'&&!S.open&&!(document.activeElement&&document.activeElement.matches('input,select,textarea')))render()});
  unsubReq=db.collection('requests').onSnapshot(s=>{S.requests=s.docs.map(x=>({id:x.id,...x.data()}));nav();if(S.tab==='requests'&&!S.open&&!(document.activeElement&&document.activeElement.matches('input,select,textarea')))render()},()=>{});
  unsubPres=db.collection('presence').onSnapshot(s=>{S.presence={};s.docs.forEach(x=>{S.presence[x.id]={uid:x.id,...x.data()}});patchLiveUi()},()=>{});
