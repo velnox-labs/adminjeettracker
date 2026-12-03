@@ -203,6 +203,8 @@ details.card.sec>.sec-body{padding:14px 16px 16px}
 .sv-pill-off{background:var(--tile);color:var(--mut);padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700}
 .sv-item{border:1px solid var(--line);border-radius:14px;padding:11px 13px;cursor:pointer;transition:border-color .15s,background .15s;margin-bottom:8px;background:var(--card)}
 .sv-item.on{border-color:var(--a);background:var(--a-tint)}
+.sv-layout{display:grid;grid-template-columns:minmax(220px,300px) minmax(0,1fr);gap:14px;align-items:start}
+@media(max-width:780px){.sv-layout{grid-template-columns:1fr}}
 
 .pdf-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px;margin:6px 0 10px}
 @media(max-width:480px){.pdf-grid{grid-template-columns:1fr}}
@@ -329,14 +331,36 @@ function themeInfo(d){const se=(d&&d.settings)||{}, t=se.theme||'luxe', a=se.acc
  return{theme:tLbl,accent:A.name,label:`${tLbl} · ${A.name}`,color:A.fill}}
 function themeDotHtml(d){const ti=themeInfo(d);return `<span style="display:inline-flex;align-items:center;gap:4px;white-space:nowrap"><i style="width:8px;height:8px;border-radius:50%;background:${ti.color};display:inline-block;border:1px solid rgba(128,128,128,.35)"></i>${esc(ti.label)}</span>`}
 function playAdmChime(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;const c=new AC(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=880;g.gain.setValueAtTime(.12,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.28);o.start();o.stop(c.currentTime+.28)}catch(e){}}
+const ADM_VAPID_PUB='BCQlId43bKgHL3sNjzpIocYIKYktfFuo1e_uXPiw655XDsii0tXZaVjEZKv9w_bK8QPF8EUGQL715eDT9nJrltA';
+function admB64ToU8(b){const p='='.repeat((4-b.length%4)%4),s=(b+p).replace(/-/g,'+').replace(/_/g,'/'),r=atob(s),a=new Uint8Array(r.length);for(let i=0;i<r.length;i++)a[i]=r.charCodeAt(i);return a}
+function admSubId(ep){let h=0;for(let i=0;i<ep.length;i++)h=((h<<5)-h+ep.charCodeAt(i))|0;return 'adm_'+Math.abs(h).toString(36)+'_'+ep.slice(-8).replace(/[^a-zA-Z0-9]/g,'')}
+async function syncAdminPushSub(enable){
+ if(!('serviceWorker' in navigator)||!('PushManager' in window)||!auth.currentUser)return false;
+ try{
+  const reg=await navigator.serviceWorker.ready;
+  let sub=await reg.pushManager.getSubscription();
+  if(!enable){
+   if(sub){const id=admSubId(sub.endpoint);await db.collection('adminPush').doc(id).delete().catch(()=>{});await sub.unsubscribe().catch(()=>{})}
+   return true;
+  }
+  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:admB64ToU8(ADM_VAPID_PUB)});
+  const j=sub.toJSON();
+  if(j&&j.endpoint&&j.keys&&j.keys.p256dh&&j.keys.auth){
+   await db.collection('adminPush').doc(admSubId(j.endpoint)).set({endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,updated:Date.now(),ua:(navigator.userAgent||'').slice(0,120)});
+   return true;
+  }
+ }catch(e){console.warn('Admin push sync error:',e)}
+ return false;
+}
 let ADM_ALERTS=false;try{ADM_ALERTS=localStorage.getItem('jeeAdminAlerts')==='1'}catch(e){}
 function syncAlertsBtn(){const b=$('#admAlrt');if(!b)return;const on=ADM_ALERTS&&typeof Notification!=='undefined'&&Notification.permission==='granted';b.textContent=on?'🔔 Alerts ON':'🔕 Alerts';b.style.background=on?'rgba(34,197,94,.28)':'rgba(255,255,255,.12)'}
 async function toggleAdminAlerts(){if(typeof Notification==='undefined'){toast('Notifications not supported on this browser');return}
- if(ADM_ALERTS&&Notification.permission==='granted'){ADM_ALERTS=false;try{localStorage.setItem('jeeAdminAlerts','0')}catch(e){}syncAlertsBtn();toast('Admin alerts paused');return}
+ if(ADM_ALERTS&&Notification.permission==='granted'){ADM_ALERTS=false;try{localStorage.setItem('jeeAdminAlerts','0')}catch(e){}syncAlertsBtn();if(ADM_ALERTS&&typeof Notification!=='undefined'&&Notification.permission==='granted')syncAdminPushSub(true);await syncAdminPushSub(false);toast('Admin push alerts paused');return}
  const p=Notification.permission==='granted'?'granted':await Notification.requestPermission();
- if(p==='granted'){ADM_ALERTS=true;try{localStorage.setItem('jeeAdminAlerts','1')}catch(e){}syncAlertsBtn();toast('Admin alerts enabled!');playAdmChime()}else{toast('Allow notifications in browser settings')}}
+ if(p==='granted'){ADM_ALERTS=true;try{localStorage.setItem('jeeAdminAlerts','1')}catch(e){}syncAlertsBtn();const ok=await syncAdminPushSub(true);toast(ok?'Background Push Alerts enabled!':'Admin alerts enabled!');playAdmChime()}else{toast('Allow notifications in browser settings')}}
 function adminNotify(title,body){toast(title+': '+body);if(!ADM_ALERTS)return;playAdmChime();
  if(typeof Notification==='undefined'||Notification.permission!=='granted')return;
+ if(!document.hidden)return;
  try{if('serviceWorker' in navigator&&navigator.serviceWorker.controller){navigator.serviceWorker.ready.then(r=>r.showNotification(title,{body,icon:'admin-icon.svg',badge:'admin-icon.svg',tag:'jt-adm-'+Date.now()})).catch(()=>new Notification(title,{body}))}else{new Notification(title,{body})}}catch(e){}}
 const PDF_STU_COLS=[
  ['name','Student Name',true],['email','Email / Account',true],['exam','Exam Target',true],
@@ -465,8 +489,8 @@ function runPdfExport(opts){
  if(type==='referrals'){
   const refs=[...S.referrals].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
   const appr=refs.filter(r=>r.status==='approved').length, pend=refs.filter(r=>(r.status||'pending')==='pending').length, paid=refs.filter(r=>r.paid).length;
-  const rb=[...S.refBoard].filter(x=>(x.count||0)>0).sort((a,b)=>(b.count||0)-(a.count||0));
-  const rbHtml=rb.length?`<div class="sec">Referral Leaderboard</div><table><thead><tr><th class="c">Rank</th><th>Student</th><th class="c">Approved Referrals</th><th>#1 Hold Status</th></tr></thead><tbody>${rb.map((x,i)=>{const d=S.users[x.id];const hold=x.top1Since?Math.floor((Date.now()-x.top1Since)/86400000)+'d at #1':'—';return `<tr><td class="c nw"><b>#${i+1}</b></td><td><b>${esc(x.name||(d?nm(x.id,d):x.id))}</b></td><td class="c nw"><b>${x.count||0}</b></td><td class="nw">${esc(hold)}</td></tr>`}).join('')}</tbody></table>`:'';
+  const rb=[...S.refBoard].filter(x=>(+x.approvedCount||0)>=1).sort((a,b)=>(+b.approvedCount||0)-(+a.approvedCount||0)||(Number(a.updatedAt)||0)-(Number(b.updatedAt)||0));
+  const rbHtml=rb.length?`<div class="sec">Referral Leaderboard</div><table><thead><tr><th class="c">Rank</th><th>Student</th><th class="c">Approved Referrals</th><th>#1 Hold Status</th></tr></thead><tbody>${rb.map((x,i)=>{const d=S.users[x.id];const hold=x.top1Since?Math.floor((Date.now()-x.top1Since)/86400000)+'d at #1':'—';return `<tr><td class="c nw"><b>#${i+1}</b></td><td><b>${esc(x.name||(d?nm(x.id,d):x.id))}</b></td><td class="c nw"><b>${x.approvedCount||0}</b></td><td class="nw">${esc(hold)}</td></tr>`}).join('')}</tbody></table>`:'';
   const logHtml=`<div class="sec">All Referral Records (${refs.length})</div><table><thead><tr><th class="c">#</th><th>Referrer</th><th>Invited Student</th><th class="c">Status</th><th>Date</th></tr></thead><tbody>${refs.map((r,i)=>{const rd=S.users[r.referrerUid];const st=r.status||'pending';const cls=st==='approved'?'g':st==='rejected'?'r':'a';return `<tr><td class="c nw">${i+1}</td><td><b>${esc(rd?nm(r.referrerUid,rd):(r.referrerName||r.referrerUid||'—'))}</b></td><td>${esc(r.referredName||r.referredUid||'—')}</td><td class="c nw"><span class="pill ${cls}">${esc(st.toUpperCase())}${r.paid?' · PAID':''}</span></td><td class="nw">${r.createdAt?new Date(r.createdAt).toLocaleDateString():'—'}</td></tr>`}).join('')||'<tr><td colspan="5" class="c">No referrals yet.</td></tr>'}</tbody></table>`;
   return openFormattedPdf({
    title:opts.title||'JEE Tracker — Referrals Report',
@@ -481,7 +505,7 @@ function runPdfExport(opts){
  if(type==='survey'){
   const sv=S.surveys.find(x=>x.id===opts.surveyId)||S.surveys[0];
   if(!sv){toast('No survey found to export');return}
-  const resps=S.surveyResponses.filter(r=>r.surveyId===sv.id).sort((a,b)=>(b.submittedAt||0)-(a.submittedAt||0));
+  const resps=S.surveyResponses.filter(r=>r.surveyId===sv.id&&!(r.answers&&r.answers._later===true)).sort((a,b)=>(b.submittedAt||0)-(a.submittedAt||0));
   const qs=sv.questions||[], totU=allStu.length, rate=totU?Math.round((resps.length/totU)*100):0;
   let allR=[]; qs.filter(q=>q.type==='rating').forEach(q=>resps.forEach(r=>{const n=Number((r.answers||{})[q.id]);if(n>=1&&n<=5)allR.push(n)}));
   const avgR=allR.length?(allR.reduce((a,b)=>a+b,0)/allR.length).toFixed(2)+' ★':null;
@@ -515,27 +539,29 @@ function runPdfExport(opts){
 
  if(type==='reviews'){
   const revs=[...S.reviews].sort((a,b)=>(b.updated||b.createdAt||0)-(a.updated||a.createdAt||0));
-  const avg=revs.length?(revs.reduce((a,r)=>a+(Number(r.rating)||0),0)/revs.length).toFixed(2):'—';
-  const trs=revs.map((r,i)=>{const d=S.users[r.id];return `<tr><td class="c nw">${i+1}</td><td class="nw"><b>${esc(r.name||(d?nm(r.id,d):r.id))}</b></td><td class="c nw"><b>${r.rating||'—'} ★</b></td><td>${esc(r.comment||r.feedback||'—')}</td><td class="nw">${r.updated?new Date(r.updated).toLocaleDateString():'—'}</td></tr>`}).join('');
+  const vals=revs.map(r=>Number(r.overall)).filter(n=>n>0);
+  const avg=vals.length?(vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(2):'—';
+  const featRows=REVIEW_FEATURES.map(([k,l])=>{const fv=revs.map(r=>r.ratings&&+r.ratings[k]).filter(n=>n>=1&&n<=5);const fa=fv.length?(fv.reduce((a,b)=>a+b,0)/fv.length).toFixed(2):'—';return `<tr><td><b>${esc(l)}</b></td><td class="c nw"><b>${fa}${fv.length?' ★':''}</b></td><td class="c nw">${fv.length}</td></tr>`}).join('');
+  const trs=revs.map((r,i)=>{const d=S.users[r.id];const ov=Number(r.overall);return `<tr><td class="c nw">${i+1}</td><td class="nw"><b>${esc(r.name||(d?nm(r.id,d):r.id))}</b></td><td class="c nw"><b>${ov?ov.toFixed(1)+' ★':'—'}</b></td><td>${esc(r.comment||r.feedback||'—')}</td><td class="nw">${r.updated?new Date(r.updated).toLocaleDateString():'—'}</td></tr>`}).join('');
   return openFormattedPdf({
    title:opts.title||'JEE Tracker — Student Reviews Report',
-   subtitle:`${gen} · App ratings & feedback`,
+   subtitle:`${gen} · Feature-wise ratings & feedback`,
    badgeNum:revs.length,badgeLbl:'Reviews',
-   kpis:showKpis?[['Total Reviews',revs.length],['Average Rating',avg+' ★'],['5-Star Reviews',revs.filter(r=>Number(r.rating)===5).length]]:null,
-   bodyHtml:`<table><thead><tr><th class="c">#</th><th>Student</th><th class="c">Rating</th><th>Feedback / Comment</th><th>Date</th></tr></thead><tbody>${trs||'<tr><td colspan="5" class="c">No reviews yet.</td></tr>'}</tbody></table>`,
+   kpis:showKpis?[['Total Reviews',revs.length],['Average Rating',avg+(vals.length?' ★':'')],['4.5+ Star Reviews',revs.filter(r=>Number(r.overall)>=4.5).length]]:null,
+   bodyHtml:`<div class="sec">Feature-wise Averages</div><table><thead><tr><th>Feature</th><th class="c">Avg Rating</th><th class="c">Ratings</th></tr></thead><tbody>${featRows}</tbody></table><div class="sec">All Student Reviews (${revs.length})</div><table><thead><tr><th class="c">#</th><th>Student</th><th class="c">Overall</th><th>Feedback / Comment</th><th>Date</th></tr></thead><tbody>${trs||'<tr><td colspan="5" class="c">No reviews yet.</td></tr>'}</tbody></table>`,
    orient,fontSize
   });
  }
 
  if(type==='requests'){
-  const reqs=[...S.requests].sort((a,b)=>(b.updated||b.createdAt||0)-(a.updated||a.createdAt||0));
-  const op=reqs.filter(r=>(r.status||'open')==='open').length, dn=reqs.filter(r=>r.status==='done'||r.status==='resolved').length;
-  const trs=reqs.map((r,i)=>{const d=S.users[r.uid];const st=r.status||'open';const cls=st==='done'||st==='resolved'?'g':st==='open'?'a':'';return `<tr><td class="c nw">${i+1}</td><td class="nw"><b>${esc(r.name||(d?nm(r.uid,d):'Student'))}</b></td><td class="wrap"><b>${esc(r.title||'—')}</b><div style="color:#58627D;font-size:90%">${esc((r.body||r.desc||'').slice(0,120))}</div></td><td class="nw">${esc(r.type||r.category||'General')}</td><td class="c nw"><span class="pill ${cls}">${esc(st.toUpperCase())}</span></td><td class="nw">${r.updated?new Date(r.updated).toLocaleDateString():'—'}</td></tr>`}).join('');
+  const reqs=[...S.requests].sort((a,b)=>(b.updated||b.created||0)-(a.updated||a.created||0));
+  const pend=reqs.filter(r=>(r.status||'Pending')==='Pending').length, prog=reqs.filter(r=>r.status==='In Progress').length, dn=reqs.filter(r=>r.status==='Approved'||r.status==='Resolved').length;
+  const trs=reqs.map((r,i)=>{const d=S.users[r.uid];const st=r.status||'Pending';const cls=st==='Approved'||st==='Resolved'?'g':st==='Rejected'?'r':st==='Pending'?'a':'';const msg=((r.thread&&r.thread[0]&&r.thread[0].text)||r.body||r.desc||'').slice(0,140);return `<tr><td class="c nw">${i+1}</td><td class="nw"><b>${esc(r.name||(d?nm(r.uid,d):'Student'))}</b></td><td class="wrap"><b>${esc(r.title||'—')}</b>${msg?`<div style="color:#58627D;font-size:90%">${esc(msg)}</div>`:''}</td><td class="nw">${esc(r.category||r.type||'General')}</td><td class="c nw"><span class="pill ${cls}">${esc(st.toUpperCase())}</span></td><td class="nw">${(r.updated||r.created)?new Date(r.updated||r.created).toLocaleDateString():'—'}</td></tr>`}).join('');
   return openFormattedPdf({
    title:opts.title||'JEE Tracker — Student Requests Report',
-   subtitle:`${gen} · Feature requests & support tickets`,
+   subtitle:`${gen} · Feature requests, bug reports & support`,
    badgeNum:reqs.length,badgeLbl:'Requests',
-   kpis:showKpis?[['Total Requests',reqs.length],['Open',op],['Resolved',dn]]:null,
+   kpis:showKpis?[['Total Requests',reqs.length],['Pending',pend],['In Progress',prog],['Approved / Resolved',dn]]:null,
    bodyHtml:`<table><thead><tr><th class="c">#</th><th>Student</th><th>Request</th><th>Category</th><th class="c">Status</th><th>Updated</th></tr></thead><tbody>${trs||'<tr><td colspan="6" class="c">No requests found.</td></tr>'}</tbody></table>`,
    orient,fontSize
   });
@@ -943,7 +969,8 @@ function student(v){const u=S.open,d=S.users[u];if(!d){S.open=null;return render
  const go=async f=>{try{const sy=window.scrollY;await f();render();scrollTo(0,sy)}catch(e){toast('Failed: '+e.message)}};
  $('#bk').onclick=()=>{S.open=null;render()};$('#nt').onclick=()=>sendNotice([u]);
  if($('#rmph'))$('#rmph').onclick=async()=>{if(!await sure('Remove this student’s profile photo (private & public)?'))return;
-  go(async()=>{await mutate(u,x=>{setSet(x,'photoSvg','');setSet(x,'photoPublic',false)});await db.collection('avatars').doc(u).delete().catch(()=>{});toast('Profile photo removed')})};
+  go(async()=>{await mutate(u,x=>{setSet(x,'photoSvg','');setSet(x,'photoPublic',false)});await db.collection('avatars').doc(u).delete().catch(()=>{});
+  const sr=await db.collection('surveyResponses').where('uid','==',u).get().catch(()=>({docs:[]}));for(const x of sr.docs)await x.ref.delete();toast('Profile photo removed')})};
  $('#rn').onclick=async()=>{const r=await ask('Rename student',[{l:'Name',v:nm(u,d)}]);if(r&&r[0])go(async()=>{await mutate(u,x=>setSet(x,'studentName',r[0]));
   await db.collection('leaderboard').doc(u).update({name:r[0]}).catch(()=>{});
   const grp=d.settings&&d.settings.grp;if(grp&&grp.code)await db.collection('groups').doc(grp.code).collection('members').doc(u).update({name:r[0]}).catch(()=>{})})};
@@ -1467,8 +1494,11 @@ function surveysView(v){
  if(!S.sopen&&list.length)S.sopen=list[0].id;
  if(S.sopen&&!list.some(x=>x.id===S.sopen))S.sopen=list.length?list[0].id:null;
  const cur=list.find(x=>x.id===S.sopen)||null;
- const respBySurvey={};
- S.surveyResponses.forEach(r=>{(respBySurvey[r.surveyId]=respBySurvey[r.surveyId]||[]).push(r)});
+ const respBySurvey={}, laterBySurvey={};
+ S.surveyResponses.forEach(r=>{
+  if(r.answers&&r.answers._later===true)(laterBySurvey[r.surveyId]=laterBySurvey[r.surveyId]||[]).push(r);
+  else (respBySurvey[r.surveyId]=respBySurvey[r.surveyId]||[]).push(r);
+ });
 
  const builderHtml=S.snew?`<div class="card" style="margin-bottom:14px">
   <div class="row" style="margin-bottom:10px"><h3 class="sp" style="margin:0">Create &amp; Push New Survey</h3><button class="btn" id="svCancel">Cancel</button></div>
@@ -1582,6 +1612,19 @@ function surveysView(v){
    </div>
   </div>
   ${qCardsHtml}
+  ${(()=>{const lat=(laterBySurvey[cur.id]||[]).slice().sort((a,b)=>(b.submittedAt||0)-(a.submittedAt||0));
+   if(!lat.length)return '';
+   return `<div class="card" style="margin-top:10px;border-color:#F59E0B">
+    <div class="row" style="margin-bottom:8px;gap:8px;flex-wrap:wrap">
+     <h4 style="margin:0;font-size:14.5px">Clicked "Later" (${lat.length})</h4>
+     <button class="btn pri" id="svResendAll" style="margin-left:auto;padding:5px 12px;font-size:12px">Send Again to All (${lat.length})</button>
+    </div>
+    <div class="sv-ans-list">${lat.map(r=>{const d=S.users[r.uid];const sn=r.name||(d?nm(r.uid,d):r.uid);
+     return `<div class="sv-ans-item" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+      <div><a href="#" class="sv-open-stu" data-u="${esc(r.uid)}" style="font-weight:700;color:var(--a-text);text-decoration:none">${esc(sn)}</a><div class="mut" style="font-size:11.5px">${esc(r.email||(d?emOf(d):'')||'')}${r.submittedAt?' · Clicked Later '+new Date(r.submittedAt).toLocaleString():''}</div></div>
+      <button class="btn sv-resend-one" data-rid="${esc(r.id)}" data-uid="${esc(r.uid)}" data-nm="${esc(sn)}" style="padding:5px 11px;font-size:12px">Send Again</button>
+     </div>`}).join('')}</div>
+   </div>`})()}
   <details class="card" data-dkey="sv_indiv_${cur.id}" style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">Individual Student Responses (${resps.length})</summary>
    <div style="overflow-x:auto;margin-top:10px">${resps.length?`<table class="tbl"><thead><tr><th>Student</th><th>Submitted</th>${qs.map((q,i)=>`<th>Q${i+1}: ${esc(q.text.slice(0,28))}</th>`).join('')}</tr></thead><tbody>${indivRows}</tbody></table>`:'<p class="mut">No responses submitted yet.</p>'}</div>
   </details>`;
@@ -1593,12 +1636,12 @@ function surveysView(v){
    <button class="btn pri" id="svNewBtn">${S.snew?'Hide Builder':'+ New Survey'}</button>
   </div>
   ${builderHtml}
-  ${list.length?`<div style="display:grid;grid-template-columns:minmax(220px,300px) minmax(0,1fr);gap:14px;align-items:start" class="sv-layout">
+  ${list.length?`<div class="sv-layout">
    <div>
     <div class="mut" style="font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px">All Surveys (${list.length})</div>
     ${list.map(sv=>{const rc=(respBySurvey[sv.id]||[]).length;const p=totUsers?Math.round((rc/totUsers)*100):0;
      return `<div class="sv-item ${cur&&cur.id===sv.id?'on':''}" data-sv="${esc(sv.id)}">
-      <div class="row" style="margin-bottom:4px"><span class="${sv.active?'sv-pill-live':'sv-pill-off'}">${sv.active?'LIVE':'CLOSED'}</span><span class="mut" style="font-size:11.5px;margin-left:auto">${rc} (${p}%)</span></div>
+      <div class="row" style="margin-bottom:4px"><span class="${sv.active?'sv-pill-live':'sv-pill-off'}">${sv.active?'LIVE':'CLOSED'}</span><span class="mut" style="font-size:11.5px;margin-left:auto">${rc} (${p}%)${(laterBySurvey[sv.id]||[]).length?` · <b style="color:#D97706">${(laterBySurvey[sv.id]||[]).length} later</b>`:''}</span></div>
       <div style="font-weight:700;font-size:14px;color:var(--ink)">${esc(sv.title)}</div>
       <div class="mut" style="font-size:11.5px;margin-top:3px">${(sv.questions||[]).length} Qs · ${sv.createdAt?new Date(sv.createdAt).toLocaleDateString():''}</div>
      </div>`}).join('')}
@@ -1606,8 +1649,6 @@ function surveysView(v){
    <div>${analyticsHtml}</div>
   </div>`:`<div class="card"><p class="mut" style="margin:0">No surveys created yet. Click <b>+ New Survey</b> to push your first survey to every student's Home page.</p></div>`}`;
 
- const lay=v.querySelector('.sv-layout');
- if(lay&&window.innerWidth<780)lay.style.gridTemplateColumns='1fr';
 
  $('#svNewBtn').onclick=()=>{if(S.snew)svCaptureDraft(v);S.snew=!S.snew;render()};
  if($('#svCancel'))$('#svCancel').onclick=()=>{S.snew=false;render()};
@@ -1648,9 +1689,28 @@ function surveysView(v){
  };
  if(cur&&$('#svPdf'))$('#svPdf').onclick=()=>openPdfExportModal('survey',cur.id);
  if(cur&&$('#svCsv'))$('#svCsv').onclick=()=>exportSurveyCsv(cur,(respBySurvey[cur.id]||[]));
+ if(cur){
+  v.querySelectorAll('.sv-resend-one').forEach(btn=>btn.onclick=async()=>{
+   btn.disabled=true; btn.textContent='Sending…';
+   try{
+    await db.collection('surveyResponses').doc(btn.dataset.rid).delete();
+    await sendPushToUids([btn.dataset.uid],'Quick Survey Reminder: '+cur.title,cur.desc||'Please complete this quick survey on JEE Tracker','/app.html');
+    toast('Survey sent again to '+(btn.dataset.nm||'student'));
+   }catch(e){btn.disabled=false;btn.textContent='Send Again';toast('Failed: '+e.message)}
+  });
+  if($('#svResendAll'))$('#svResendAll').onclick=async()=>{
+   const lat=laterBySurvey[cur.id]||[]; if(!lat.length)return;
+   const b=$('#svResendAll'); b.disabled=true; b.textContent='Sending…';
+   try{
+    await Promise.all(lat.map(r=>db.collection('surveyResponses').doc(r.id).delete().catch(()=>{})));
+    await sendPushToUids(lat.map(r=>r.uid),'Quick Survey Reminder: '+cur.title,cur.desc||'Please complete this quick survey on JEE Tracker','/app.html');
+    toast(`Survey sent again to ${lat.length} students`);
+   }catch(e){b.disabled=false;b.textContent=`Send Again to All (${lat.length})`;toast('Failed: '+e.message)}
+  };
+ }
  if(cur&&$('#svDel'))$('#svDel').onclick=async()=>{
   if(!confirm('Delete this survey and all its student responses permanently?'))return;
-  const rs=respBySurvey[cur.id]||[];
+  const rs=[...(respBySurvey[cur.id]||[]),...(laterBySurvey[cur.id]||[])];
   await Promise.all(rs.map(r=>db.collection('surveyResponses').doc(r.id).delete().catch(()=>{})));
   await db.collection('surveys').doc(cur.id).delete();
   S.sopen=null; toast('Survey deleted');
@@ -1682,7 +1742,7 @@ async function boot(){$('#login').hidden=true;$('#app').hidden=false;$('#v').inn
   if(S.tab==='surveys'&&!S.open&&!S.snew&&!(document.activeElement&&document.activeElement.matches('input,select,textarea')))render();
  },()=>{});
  unsubSResp=db.collection('surveyResponses').onSnapshot(s=>{
-  if(initSResp){s.docChanges().forEach(ch=>{if(ch.type==='added'){const r=ch.doc.data();const sv=S.surveys.find(x=>x.id===r.surveyId);adminNotify('📊 Survey Response: '+(r.name||'Student'),sv?sv.title:'New survey answer')}})}
+  if(initSResp){s.docChanges().forEach(ch=>{if(ch.type==='added'){const r=ch.doc.data();const sv=S.surveys.find(x=>x.id===r.surveyId);if(r.answers&&r.answers._later===true)adminNotify('⏳ Survey Later: '+(r.name||'Student'),(sv?sv.title:'Survey')+' — tap Send Again anytime');else adminNotify('📊 Survey Response: '+(r.name||'Student'),sv?sv.title:'New survey answer')}})}
   initSResp=true;S.surveyResponses=s.docs.map(x=>({id:x.id,...x.data()}));
   if(S.tab==='surveys'&&!S.open&&!S.snew&&!(document.activeElement&&document.activeElement.matches('input,select,textarea')))render();
  },()=>{});
