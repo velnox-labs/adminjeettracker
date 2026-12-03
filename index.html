@@ -93,7 +93,8 @@ main{max-width:1040px;width:100%;margin:0 auto;padding:14px 14px 40px;overflow-x
 .st{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px;cursor:pointer;box-shadow:var(--shadow)}
 .st:hover{border-color:var(--accent)}
 .st .top{display:flex;gap:10px;align-items:center}
-.av{width:42px;height:42px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex:0 0 42px}
+.av{width:42px;height:42px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex:0 0 42px;overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover;display:block}
 .st .nums{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px;text-align:center}
 .st .nums div{background:var(--paper-2);border-radius:12px;padding:7px 2px}
 .st .nums b{display:block;font-size:13px}.st .nums span{font-size:10.5px;color:var(--ink-soft)}
@@ -179,6 +180,35 @@ details.card.sec>.sec-body{padding:14px 16px 16px}
 #toast{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 18px;border-radius:999px;display:none;z-index:70;font-weight:600}
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
 @media (max-width:520px){header{padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px}header h1{font-size:18px}header h1 em{padding:2px 7px;margin-left:5px}header .ib{padding:6px 10px;font-size:12px}.hero h2{font-size:19px}.card{padding:13px;border-radius:18px}.nchat-av{display:none!important}}
+
+.sv-qcard{background:var(--paper2);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.sv-qhead{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.sv-qnum{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--a-text);background:var(--a-tint);padding:3px 9px;border-radius:999px}
+.sv-stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}
+@media(max-width:680px){.sv-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sv-stat{background:var(--paper2);border:1px solid var(--line);border-radius:14px;padding:11px 13px}
+.sv-stat span{display:block;font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.sv-stat b{display:block;font-size:20px;margin-top:3px;color:var(--ink)}
+.sv-bar-row{margin:8px 0}
+.sv-bar-head{display:flex;justify-content:space-between;gap:8px;font-size:13px;margin-bottom:4px}
+.sv-bar-track{height:10px;background:var(--tile);border-radius:999px;overflow:hidden}
+.sv-bar-fill{height:100%;background:var(--a);border-radius:999px;transition:width .3s ease}
+.sv-bar-fill.top{background:#16A34A}
+.sv-ans-list{max-height:280px;overflow:auto;display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.sv-ans-item{background:var(--paper2);border:1px solid var(--line);border-radius:12px;padding:9px 12px}
+.sv-ans-meta{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;color:var(--mut);margin-bottom:4px}
+.sv-ans-txt{font-size:13.5px;color:var(--ink);white-space:pre-wrap;word-break:break-word}
+.sv-star-big{font-size:28px;font-weight:800;color:var(--ink);letter-spacing:-.02em}
+.sv-pill-live{background:#DCFCE7;color:#15803D;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700}
+.sv-pill-off{background:var(--tile);color:var(--mut);padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700}
+.sv-item{border:1px solid var(--line);border-radius:14px;padding:11px 13px;cursor:pointer;transition:border-color .15s,background .15s;margin-bottom:8px;background:var(--card)}
+.sv-item.on{border-color:var(--a);background:var(--a-tint)}
+
+.pdf-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px;margin:6px 0 10px}
+@media(max-width:480px){.pdf-grid{grid-template-columns:1fr}}
+.pdf-chk{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--ink);background:var(--paper2);border:1px solid var(--line);border-radius:10px;padding:7px 10px;cursor:pointer}
+.pdf-chk input{width:auto;margin:0}
+.pdf-sec{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin:10px 0 5px}
 </style></head><body>
 
 <div id="login"><div class="box"><div class="logo">J</div><h1>JEE <b>Tracker</b></h1><p>Admin sign in</p>
@@ -186,7 +216,7 @@ details.card.sec>.sec-body{padding:14px 16px 16px}
 <button class="p" id="go" style="width:100%">Sign in</button><p id="le" style="color:var(--red);margin:10px 0 0"></p></div></div>
 
 <div id="app" hidden>
-<header><div class="hrow"><h1>JEE <b>Tracker</b><em>Admin</em></h1><span class="sp"></span><button class="ib" id="instAdm" hidden>Install App</button><button class="ib" id="rf">Refresh</button><button class="ib" id="lk">Look</button><button class="ib" id="out">Sign out</button></div><nav id="nav"></nav></header>
+<header><div class="hrow"><h1>JEE <b>Tracker</b><em>Admin</em></h1><span class="sp"></span><button class="ib" id="admPdf">PDF Export</button><button class="ib" id="admAlrt">🔔 Alerts</button><button class="ib" id="instAdm" hidden>Install App</button><button class="ib" id="rf">Refresh</button><button class="ib" id="lk">Look</button><button class="ib" id="out">Sign out</button></div><nav id="nav"></nav></header>
 <main id="v"></main></div>
 <div id="md"><form id="mf"></form></div><div id="toast"></div>
 
@@ -241,7 +271,7 @@ const ADMINS=['jeettracker@gmail.com'];
 firebase.initializeApp(CFG);const auth=firebase.auth(),db=firebase.firestore();
 
 const $=s=>document.querySelector(s),esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const S={users:{},lb:[],groups:[],notices:[],requests:[],reviews:[],referrals:[],refBoard:[],presence:{},tab:'overview',open:null,q:'',sort:'week',flt:'all',nflt:'all',nview:'inbox',nq:'',nopen:null,rflt:'all',rq:'',ropen:null,refflt:'pending',sel:new Set(),openDets:{}};
+const S={users:{},lb:[],groups:[],notices:[],requests:[],reviews:[],referrals:[],refBoard:[],surveys:[],surveyResponses:[],presence:{},tab:'overview',open:null,q:'',sort:'week',flt:'all',nflt:'all',nview:'inbox',nq:'',nopen:null,rflt:'all',rq:'',ropen:null,refflt:'pending',sopen:null,snew:false,sel:new Set(),openDets:{}};
 const JEE_MAIN_ONLY=new Set(['Semiconductor Electronics','Magnetism & Matter']);
 const JEE_ADV_ONLY=new Set(['States of Matter','Hydrogen','s-Block Elements','Environmental Chemistry','Solid State','Surface Chemistry','General Principles of Isolation of Elements','Polymers','Chemistry in Everyday Life']);
 const JEE_DELETED_BOTH=new Set(['Mathematical Reasoning']);
@@ -291,6 +321,302 @@ const del=(uid,coll,id)=>mutate(uid,d=>{const now=Date.now();d.deleted=d.deleted
 const add=(uid,coll,o)=>mutate(uid,d=>{(d[coll]=d[coll]||[]).push(Object.assign({id:'a'+rid(),_u:Date.now()},o))});
 const nm=(u,d)=>(d.settings&&d.settings.studentName)||'Student '+u.slice(0,5);
 const emOf=d=>(d&&d.settings&&d.settings.accountEmail)||'';
+function photoUrlOf(d){const sv=d&&d.settings&&d.settings.photoSvg;if(!sv)return '';if(/^data:image\//i.test(sv))return sv;const m=/href=["'](data:image\/[^"']+)["']/i.exec(sv);return m?m[1]:''}
+function avInner(u,d){const p=photoUrlOf(d);return p?`<img src="${p}" alt="">`:esc(nm(u,d).trim().charAt(0).toUpperCase()||'S')}
+function themeInfo(d){const se=(d&&d.settings)||{}, t=se.theme||'luxe', a=se.accent||'royal';
+ if(t==='luxe')return{theme:'Black Gold',accent:'Gold',label:'Black Gold',color:'#D4A52C'};
+ const tLbl=t==='black'?'OLED Black':t==='dark'?'Dark':'Light', A=ACCENTS[a]||ACCENTS.royal;
+ return{theme:tLbl,accent:A.name,label:`${tLbl} · ${A.name}`,color:A.fill}}
+function themeDotHtml(d){const ti=themeInfo(d);return `<span style="display:inline-flex;align-items:center;gap:4px;white-space:nowrap"><i style="width:8px;height:8px;border-radius:50%;background:${ti.color};display:inline-block;border:1px solid rgba(128,128,128,.35)"></i>${esc(ti.label)}</span>`}
+function playAdmChime(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;const c=new AC(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=880;g.gain.setValueAtTime(.12,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.28);o.start();o.stop(c.currentTime+.28)}catch(e){}}
+let ADM_ALERTS=false;try{ADM_ALERTS=localStorage.getItem('jeeAdminAlerts')==='1'}catch(e){}
+function syncAlertsBtn(){const b=$('#admAlrt');if(!b)return;const on=ADM_ALERTS&&typeof Notification!=='undefined'&&Notification.permission==='granted';b.textContent=on?'🔔 Alerts ON':'🔕 Alerts';b.style.background=on?'rgba(34,197,94,.28)':'rgba(255,255,255,.12)'}
+async function toggleAdminAlerts(){if(typeof Notification==='undefined'){toast('Notifications not supported on this browser');return}
+ if(ADM_ALERTS&&Notification.permission==='granted'){ADM_ALERTS=false;try{localStorage.setItem('jeeAdminAlerts','0')}catch(e){}syncAlertsBtn();toast('Admin alerts paused');return}
+ const p=Notification.permission==='granted'?'granted':await Notification.requestPermission();
+ if(p==='granted'){ADM_ALERTS=true;try{localStorage.setItem('jeeAdminAlerts','1')}catch(e){}syncAlertsBtn();toast('Admin alerts enabled!');playAdmChime()}else{toast('Allow notifications in browser settings')}}
+function adminNotify(title,body){toast(title+': '+body);if(!ADM_ALERTS)return;playAdmChime();
+ if(typeof Notification==='undefined'||Notification.permission!=='granted')return;
+ try{if('serviceWorker' in navigator&&navigator.serviceWorker.controller){navigator.serviceWorker.ready.then(r=>r.showNotification(title,{body,icon:'admin-icon.svg',badge:'admin-icon.svg',tag:'jt-adm-'+Date.now()})).catch(()=>new Notification(title,{body}))}else{new Notification(title,{body})}}catch(e){}}
+const PDF_STU_COLS=[
+ ['name','Student Name',true],['email','Email / Account',true],['exam','Exam Target',true],
+ ['study','Study (Wk/Today/All)',true],['streak','Streak',true],['syllabus','Syllabus %',true],
+ ['tests','Mock Tests',true],['group','Study Group',true],['theme','Theme & Colour',true],
+ ['app','App / Device',true],['last','Last Active',true]
+];
+const PDF_TYPES=[
+ ['students','Students Directory & Progress'],
+ ['overview','Executive Summary (All-in-One)'],
+ ['leaderboard','Weekly Leaderboard'],
+ ['groups','Study Groups Report'],
+ ['referrals','Referrals & Gift Card Report'],
+ ['survey','Survey Analytics & Responses'],
+ ['reviews','Student Reviews & Ratings'],
+ ['requests','Student Requests & Support']
+];
+function openFormattedPdf({title,subtitle,badgeNum,badgeLbl,kpis,bodyHtml,orient='landscape',fontSize=11.5}){
+ const fs=Number(fontSize)||11.5;
+ const h1fs=Math.round(fs*1.65), kpifs=Math.round(fs*1.4), thfs=Math.max(9.5,fs-0.5);
+ const kpiHtml=(kpis&&kpis.length)?`<div class="kpis" style="grid-template-columns:repeat(${Math.min(5,kpis.length)},1fr)">${kpis.map(([l,v])=>`<div class="kpi"><span>${esc(l)}</span><b>${esc(String(v))}</b></div>`).join('')}</div>`:'';
+ const w=window.open('','_blank');if(!w){toast('Allow popups to export PDF');return}
+ w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${esc(title)} (${ymd(new Date())})</title><style>
+ @page{size:A4 ${orient==='portrait'?'portrait':'landscape'};margin:6mm}
+ *{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ body{margin:0;font:${fs}px/1.35 Inter,system-ui,sans-serif;color:#0E1A36;background:#fff;padding:12px}
+ .top{background:linear-gradient(135deg,#0B1630,#1E3A8A);color:#fff;border-radius:10px;padding:11px 16px;display:flex;justify-content:space-between;align-items:center;margin-bottom:9px}
+ .top h1{margin:0;font-size:${h1fs}px;letter-spacing:-.02em}.top p{margin:3px 0 0;font-size:${Math.max(10,fs-0.5)}px;opacity:.86}
+ .kpis{display:grid;gap:8px;margin-bottom:10px}
+ .kpi{background:#F5F7FB;border:1px solid #E1E6F0;border-radius:8px;padding:7px 11px;display:flex;justify-content:space-between;align-items:baseline}.kpi b{font-size:${kpifs}px;color:#0E1A36}.kpi span{font-size:${Math.max(9,fs-1.5)}px;color:#58627D;text-transform:uppercase;letter-spacing:.03em}
+ .sec{font-size:${Math.round(fs*1.15)}px;font-weight:700;color:#0B1630;margin:12px 0 6px;padding-bottom:3px;border-bottom:1.5px solid #DDE3F0;page-break-after:avoid;break-after:avoid}
+ table{width:100%;border-collapse:collapse;font-size:${fs}px;table-layout:auto;margin-bottom:8px}
+ thead{display:table-header-group}
+ tr{page-break-inside:avoid;break-inside:avoid}
+ th{background:#0B1630;color:#fff;text-align:left;padding:6px 6px;font-weight:600;white-space:nowrap;font-size:${thfs}px}
+ td{padding:5px 6px;border-bottom:1px solid #E5EAF2;vertical-align:middle}
+ tr:nth-child(even) td{background:#F8FAFC}.c{text-align:center}.nw{white-space:nowrap}.wrap{white-space:normal;word-break:break-word;max-width:165px}
+ .sw{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:middle;border:1px solid rgba(0,0,0,.2)}
+ .pill{display:inline-block;padding:2px 7px;border-radius:999px;font-size:${Math.max(9,fs-1.5)}px;font-weight:700;background:#E8EEFA;color:#1E3A8A}
+ .pill.g{background:#DCFCE7;color:#15803D}.pill.a{background:#FEF3C7;color:#B45309}.pill.r{background:#FEE2E2;color:#B91C1C}
+ .qbox{border:1px solid #E1E6F0;border-radius:8px;padding:9px 12px;margin-bottom:9px;page-break-inside:avoid;break-inside:avoid}
+ .qbox h4{margin:0 0 6px;font-size:${Math.round(fs*1.1)}px;color:#0B1630}
+ .brow{margin:5px 0}.bhd{display:flex;justify-content:space-between;font-size:${Math.max(10,fs-0.5)}px;margin-bottom:3px}
+ .btrk{height:8px;background:#E5EAF2;border-radius:999px;overflow:hidden}.bfil{height:100%;background:#2F55D4;border-radius:999px}.bfil.top{background:#16A34A}
+ .noprint{display:flex;justify-content:flex-end;gap:8px;margin-bottom:8px}.noprint button{background:#2F55D4;color:#fff;border:0;border-radius:8px;padding:8px 16px;font:600 13px Inter,sans-serif;cursor:pointer}
+ @media print{.noprint{display:none}body{padding:0}}
+ </style></head><body>
+ <div class="noprint"><button onclick="window.print()">Print / Save as PDF</button></div>
+ <div class="top"><div><h1>${esc(title)}</h1><p>${esc(subtitle)}</p></div><div style="text-align:right"><b style="font-size:${h1fs+1}px">${esc(String(badgeNum))}</b> <span style="font-size:${Math.max(10,fs)}px;opacity:.88">${esc(badgeLbl)}</span></div></div>
+ ${kpiHtml}
+ ${bodyHtml}
+ <script>setTimeout(()=>window.print(),300)<\/script></body></html>`);w.document.close();
+}
+
+function runPdfExport(opts){
+ const type=opts.type||'students', orient=opts.orient||'landscape', fontSize=Number(opts.fontSize)||11.5, showKpis=opts.kpis!==false;
+ const gen='Generated '+new Date().toLocaleString();
+ const allStu=Object.entries(S.users).map(([u,d])=>{const achs=activeChapters(d),dn=achs.filter(c=>c.status==='Completed'||c.status==='Revised').length;return{u,d,n:nm(u,d),em:emOf(d)||'—',s:sum(d),se:d.settings||{},ai:appInst(d),ti:themeInfo(d),achs,dn,sp:pct(dn,achs.length)}});
+
+ if(type==='students'){
+  let rows=allStu.slice();
+  const flt=opts.stuFilter||'all';
+  if(flt==='today')rows=rows.filter(r=>r.s.idle===0);
+  else if(flt==='week')rows=rows.filter(r=>r.s.wk>0);
+  else if(flt==='installed')rows=rows.filter(r=>r.ai.installed);
+  else if(flt==='inactive')rows=rows.filter(r=>r.s.idle===null||r.s.idle>=7);
+  const srt=opts.stuSort||'week';
+  rows.sort((a,b)=>srt==='total'?b.s.tot-a.s.tot:srt==='syllabus'?b.sp-a.sp:srt==='streak'?b.s.st-a.s.st:srt==='name'?a.n.localeCompare(b.n):b.s.wk-a.s.wk);
+  const cols=(opts.cols&&opts.cols.length)?opts.cols:PDF_STU_COLS.map(c=>c[0]);
+  const colDef={
+   name:['Student',r=>`<td class="wrap"><b>${esc(r.n)}</b></td>`],
+   email:['Email / Account',r=>`<td class="wrap">${esc(r.em)}</td>`],
+   exam:['Exam',r=>`<td class="nw">${esc((r.se.targetExam||'—').replace('JEE ',''))}</td>`],
+   study:['Wk / Today / All',r=>`<td class="nw"><b>${dur(r.s.wk)}</b> / ${dur(r.s.td)} / ${dur(r.s.tot)}</td>`],
+   streak:['Streak',r=>`<td class="c nw">${r.s.st}d (${r.s.best}d)</td>`],
+   syllabus:['Syllabus',r=>`<td class="c nw">${r.sp}% (${r.dn}/${r.achs.length})</td>`],
+   tests:['Tests',r=>`<td class="c nw">${(r.d.tests||[]).length}</td>`],
+   group:['Group',r=>`<td class="wrap">${esc((r.se.grp&&r.se.grp.name)||'—')}</td>`],
+   theme:['Theme & Colour',r=>`<td class="wrap"><span class="sw" style="background:${r.ti.color}"></span>${esc(r.ti.label)}</td>`],
+   app:['App / Device',r=>`<td class="nw">${r.ai.tracked?(r.ai.installed?'App':'Web'):'—'} · ${esc(r.ai.device)}</td>`],
+   last:['Last Active',r=>`<td class="nw">${esc(r.s.last||'Never')}</td>`]
+  };
+  const actT=rows.filter(r=>r.s.idle===0).length, wkTot=rows.reduce((a,r)=>a+r.s.wk,0), instN=rows.filter(r=>r.ai.installed).length;
+  const avgSyl=rows.length?Math.round(rows.reduce((a,r)=>a+r.sp,0)/rows.length):0;
+  const ths='<th class="c">#</th>'+cols.map(k=>`<th>${colDef[k][0]}</th>`).join('');
+  const trs=rows.map((r,i)=>`<tr><td class="c nw">${i+1}</td>${cols.map(k=>colDef[k][1](r)).join('')}</tr>`).join('');
+  return openFormattedPdf({
+   title:opts.title||'JEE Tracker — Students Report',
+   subtitle:`${gen} · Filter: ${flt} · Sorted by ${srt}`,
+   badgeNum:rows.length,badgeLbl:'Students',
+   kpis:showKpis?[['Students',rows.length],['Active Today',actT],['This Week',dur(wkTot)],['Avg Syllabus',avgSyl+'%'],['Installed',`${instN}/${rows.length}`]]:null,
+   bodyHtml:`<table><thead><tr>${ths}</tr></thead><tbody>${trs||'<tr><td colspan="12" class="c">No students match this filter.</td></tr>'}</tbody></table>`,
+   orient,fontSize
+  });
+ }
+
+ if(type==='leaderboard'){
+  const rows=allStu.slice().sort((a,b)=>b.s.wk-a.s.wk);
+  const wkTot=rows.reduce((a,r)=>a+r.s.wk,0), topWk=rows[0]?dur(rows[0].s.wk):'0m';
+  const trs=rows.map((r,i)=>`<tr><td class="c nw"><b>#${i+1}</b></td><td class="wrap"><b>${esc(r.n)}</b></td><td class="wrap">${esc(r.em)}</td><td class="nw">${esc((r.se.targetExam||'—').replace('JEE ',''))}</td><td class="nw"><b>${dur(r.s.wk)}</b></td><td class="nw">${dur(r.s.td)}</td><td class="nw">${dur(r.s.tot)}</td><td class="c nw">${r.s.st}d</td><td class="c nw">${r.sp}%</td></tr>`).join('');
+  return openFormattedPdf({
+   title:opts.title||'JEE Tracker — Weekly Leaderboard',
+   subtitle:`${gen} · Ranked by study time this week`,
+   badgeNum:rows.length,badgeLbl:'Ranked',
+   kpis:showKpis?[['Total Students',rows.length],['Active This Week',rows.filter(r=>r.s.wk>0).length],['Top Weekly Study',topWk],['Combined Weekly',dur(wkTot)]]:null,
+   bodyHtml:`<table><thead><tr><th class="c">Rank</th><th>Student</th><th>Email</th><th>Exam</th><th>This Week</th><th>Today</th><th>All-Time</th><th class="c">Streak</th><th class="c">Syllabus</th></tr></thead><tbody>${trs}</tbody></table>`,
+   orient,fontSize
+  });
+ }
+
+ if(type==='groups'){
+  const byCode={};
+  allStu.forEach(r=>{const c=r.se.grp&&r.se.grp.code;if(c)(byCode[c]=byCode[c]||[]).push(r)});
+  const gs=S.groups.map(g=>{const ms=(byCode[g.id]||[]).sort((a,b)=>b.s.wk-a.s.wk);return{g,ms,wk:ms.reduce((a,r)=>a+r.s.wk,0),tot:ms.reduce((a,r)=>a+r.s.tot,0)}}).sort((a,b)=>b.wk-a.wk);
+  const trs=gs.map((x,i)=>`<tr><td class="c nw">${i+1}</td><td class="wrap"><b>${esc(x.g.name||x.g.id)}</b></td><td class="nw">${esc(x.g.id)}</td><td class="c nw">${x.ms.length}</td><td class="nw"><b>${dur(x.wk)}</b></td><td class="nw">${dur(x.tot)}</td><td class="wrap">${esc(x.ms.map(m=>`${m.n} (${dur(m.s.wk)})`).join(', ')||'—')}</td></tr>`).join('');
+  return openFormattedPdf({
+   title:opts.title||'JEE Tracker — Study Groups Report',
+   subtitle:`${gen} · Sorted by weekly group study time`,
+   badgeNum:gs.length,badgeLbl:'Groups',
+   kpis:showKpis?[['Total Groups',gs.length],['Students in Groups',gs.reduce((a,x)=>a+x.ms.length,0)],['Combined Weekly',dur(gs.reduce((a,x)=>a+x.wk,0))]]:null,
+   bodyHtml:`<table><thead><tr><th class="c">#</th><th>Group Name</th><th>Code</th><th class="c">Members</th><th>Weekly Total</th><th>All-Time</th><th>Members &amp; Weekly Study</th></tr></thead><tbody>${trs||'<tr><td colspan="7" class="c">No study groups found.</td></tr>'}</tbody></table>`,
+   orient,fontSize
+  });
+ }
+
+ if(type==='referrals'){
+  const refs=[...S.referrals].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+  const appr=refs.filter(r=>r.status==='approved').length, pend=refs.filter(r=>(r.status||'pending')==='pending').length, paid=refs.filter(r=>r.paid).length;
+  const rb=[...S.refBoard].filter(x=>(x.count||0)>0).sort((a,b)=>(b.count||0)-(a.count||0));
+  const rbHtml=rb.length?`<div class="sec">Referral Leaderboard</div><table><thead><tr><th class="c">Rank</th><th>Student</th><th class="c">Approved Referrals</th><th>#1 Hold Status</th></tr></thead><tbody>${rb.map((x,i)=>{const d=S.users[x.id];const hold=x.top1Since?Math.floor((Date.now()-x.top1Since)/86400000)+'d at #1':'—';return `<tr><td class="c nw"><b>#${i+1}</b></td><td><b>${esc(x.name||(d?nm(x.id,d):x.id))}</b></td><td class="c nw"><b>${x.count||0}</b></td><td class="nw">${esc(hold)}</td></tr>`}).join('')}</tbody></table>`:'';
+  const logHtml=`<div class="sec">All Referral Records (${refs.length})</div><table><thead><tr><th class="c">#</th><th>Referrer</th><th>Invited Student</th><th class="c">Status</th><th>Date</th></tr></thead><tbody>${refs.map((r,i)=>{const rd=S.users[r.referrerUid];const st=r.status||'pending';const cls=st==='approved'?'g':st==='rejected'?'r':'a';return `<tr><td class="c nw">${i+1}</td><td><b>${esc(rd?nm(r.referrerUid,rd):(r.referrerName||r.referrerUid||'—'))}</b></td><td>${esc(r.referredName||r.referredUid||'—')}</td><td class="c nw"><span class="pill ${cls}">${esc(st.toUpperCase())}${r.paid?' · PAID':''}</span></td><td class="nw">${r.createdAt?new Date(r.createdAt).toLocaleDateString():'—'}</td></tr>`}).join('')||'<tr><td colspan="5" class="c">No referrals yet.</td></tr>'}</tbody></table>`;
+  return openFormattedPdf({
+   title:opts.title||'JEE Tracker — Referrals Report',
+   subtitle:`${gen} · Referral leaderboard & verification log`,
+   badgeNum:refs.length,badgeLbl:'Referrals',
+   kpis:showKpis?[['Total Referrals',refs.length],['Approved',appr],['Pending',pend],['Rewards Paid',paid]]:null,
+   bodyHtml:rbHtml+logHtml,
+   orient,fontSize
+  });
+ }
+
+ if(type==='survey'){
+  const sv=S.surveys.find(x=>x.id===opts.surveyId)||S.surveys[0];
+  if(!sv){toast('No survey found to export');return}
+  const resps=S.surveyResponses.filter(r=>r.surveyId===sv.id).sort((a,b)=>(b.submittedAt||0)-(a.submittedAt||0));
+  const qs=sv.questions||[], totU=allStu.length, rate=totU?Math.round((resps.length/totU)*100):0;
+  let allR=[]; qs.filter(q=>q.type==='rating').forEach(q=>resps.forEach(r=>{const n=Number((r.answers||{})[q.id]);if(n>=1&&n<=5)allR.push(n)}));
+  const avgR=allR.length?(allR.reduce((a,b)=>a+b,0)/allR.length).toFixed(2)+' ★':null;
+  const qBlocks=qs.map((q,qi)=>{
+   if(q.type==='mcq'||q.type==='multi'){
+    const counts={}; (q.options||[]).forEach(o=>counts[o]=0);
+    let ans=0;
+    resps.forEach(r=>{const v=(r.answers||{})[q.id];if(q.type==='mcq'&&v){ans++;counts[v]=(counts[v]||0)+1}else if(q.type==='multi'&&Array.isArray(v)&&v.length){ans++;v.forEach(x=>{counts[x]=(counts[x]||0)+1})}});
+    const mx=Math.max(0,...Object.values(counts));
+    return `<div class="qbox"><h4>Q${qi+1}. ${esc(q.text)} <span class="pill">${ans} answered</span></h4>${Object.entries(counts).map(([o,c])=>{const p=ans?Math.round((c/ans)*100):0;return `<div class="brow"><div class="bhd"><span><b>${esc(o)}</b></span><span><b>${p}%</b> (${c})</span></div><div class="btrk"><div class="bfil ${c===mx&&c>0?'top':''}" style="width:${p}%"></div></div></div>`}).join('')}</div>`;
+   }
+   if(q.type==='rating'){
+    const dist={5:0,4:0,3:0,2:0,1:0}; let sR=0,cR=0;
+    resps.forEach(r=>{const n=Number((r.answers||{})[q.id]);if(n>=1&&n<=5){dist[n]++;sR+=n;cR++}});
+    const avg=cR?(sR/cR).toFixed(2)+' / 5.0 ★':'—';
+    return `<div class="qbox"><h4>Q${qi+1}. ${esc(q.text)} <span class="pill g">Avg: ${avg} (${cR} ratings)</span></h4>${[5,4,3,2,1].map(st=>{const c=dist[st],p=cR?Math.round((c/cR)*100):0;return `<div class="brow"><div class="bhd"><span><b>${st} ★</b></span><span><b>${p}%</b> (${c})</span></div><div class="btrk"><div class="bfil ${st>=4?'top':''}" style="width:${p}%"></div></div></div>`}).join('')}</div>`;
+   }
+   const txts=resps.map(r=>({r,t:String((r.answers||{})[q.id]||'').trim()})).filter(x=>x.t);
+   return `<div class="qbox"><h4>Q${qi+1}. ${esc(q.text)} <span class="pill">${txts.length} text answers</span></h4>${txts.length?`<table><thead><tr><th>Student</th><th>Response</th><th>Date</th></tr></thead><tbody>${txts.map(({r,t})=>`<tr><td class="nw"><b>${esc(r.name||'Student')}</b></td><td>${esc(t)}</td><td class="nw">${r.submittedAt?new Date(r.submittedAt).toLocaleDateString():'—'}</td></tr>`).join('')}</tbody></table>`:'<p style="margin:4px 0;color:#58627D">No text responses yet.</p>'}</div>`;
+  }).join('');
+  const indiv=`<div class="sec">Individual Responses (${resps.length})</div><table><thead><tr><th>Student</th><th>Date</th>${qs.map((q,i)=>`<th>Q${i+1}</th>`).join('')}</tr></thead><tbody>${resps.map(r=>`<tr><td class="nw"><b>${esc(r.name||'Student')}</b></td><td class="nw">${r.submittedAt?new Date(r.submittedAt).toLocaleDateString():'—'}</td>${qs.map(q=>{const v=(r.answers||{})[q.id];return `<td>${esc(Array.isArray(v)?v.join(', '):(v===undefined||v===null||v===''?'—':(q.type==='rating'?v+' ★':String(v))))}</td>`}).join('')}</tr>`).join('')||'<tr><td colspan="10" class="c">No responses yet.</td></tr>'}</tbody></table>`;
+  return openFormattedPdf({
+   title:opts.title||('Survey Report — '+sv.title),
+   subtitle:`${gen} · ${sv.active?'Live':'Closed'} · ${sv.desc||''}`,
+   badgeNum:resps.length,badgeLbl:'Responses',
+   kpis:showKpis?[['Responses',resps.length],['Response Rate',rate+'%'],['Questions',qs.length],[avgR?'Avg Rating':'Status',avgR||(sv.active?'Live':'Closed')]]:null,
+   bodyHtml:`<div class="sec">Question Analytics</div>${qBlocks}${indiv}`,
+   orient,fontSize
+  });
+ }
+
+ if(type==='reviews'){
+  const revs=[...S.reviews].sort((a,b)=>(b.updated||b.createdAt||0)-(a.updated||a.createdAt||0));
+  const avg=revs.length?(revs.reduce((a,r)=>a+(Number(r.rating)||0),0)/revs.length).toFixed(2):'—';
+  const trs=revs.map((r,i)=>{const d=S.users[r.id];return `<tr><td class="c nw">${i+1}</td><td class="nw"><b>${esc(r.name||(d?nm(r.id,d):r.id))}</b></td><td class="c nw"><b>${r.rating||'—'} ★</b></td><td>${esc(r.comment||r.feedback||'—')}</td><td class="nw">${r.updated?new Date(r.updated).toLocaleDateString():'—'}</td></tr>`}).join('');
+  return openFormattedPdf({
+   title:opts.title||'JEE Tracker — Student Reviews Report',
+   subtitle:`${gen} · App ratings & feedback`,
+   badgeNum:revs.length,badgeLbl:'Reviews',
+   kpis:showKpis?[['Total Reviews',revs.length],['Average Rating',avg+' ★'],['5-Star Reviews',revs.filter(r=>Number(r.rating)===5).length]]:null,
+   bodyHtml:`<table><thead><tr><th class="c">#</th><th>Student</th><th class="c">Rating</th><th>Feedback / Comment</th><th>Date</th></tr></thead><tbody>${trs||'<tr><td colspan="5" class="c">No reviews yet.</td></tr>'}</tbody></table>`,
+   orient,fontSize
+  });
+ }
+
+ if(type==='requests'){
+  const reqs=[...S.requests].sort((a,b)=>(b.updated||b.createdAt||0)-(a.updated||a.createdAt||0));
+  const op=reqs.filter(r=>(r.status||'open')==='open').length, dn=reqs.filter(r=>r.status==='done'||r.status==='resolved').length;
+  const trs=reqs.map((r,i)=>{const d=S.users[r.uid];const st=r.status||'open';const cls=st==='done'||st==='resolved'?'g':st==='open'?'a':'';return `<tr><td class="c nw">${i+1}</td><td class="nw"><b>${esc(r.name||(d?nm(r.uid,d):'Student'))}</b></td><td class="wrap"><b>${esc(r.title||'—')}</b><div style="color:#58627D;font-size:90%">${esc((r.body||r.desc||'').slice(0,120))}</div></td><td class="nw">${esc(r.type||r.category||'General')}</td><td class="c nw"><span class="pill ${cls}">${esc(st.toUpperCase())}</span></td><td class="nw">${r.updated?new Date(r.updated).toLocaleDateString():'—'}</td></tr>`}).join('');
+  return openFormattedPdf({
+   title:opts.title||'JEE Tracker — Student Requests Report',
+   subtitle:`${gen} · Feature requests & support tickets`,
+   badgeNum:reqs.length,badgeLbl:'Requests',
+   kpis:showKpis?[['Total Requests',reqs.length],['Open',op],['Resolved',dn]]:null,
+   bodyHtml:`<table><thead><tr><th class="c">#</th><th>Student</th><th>Request</th><th>Category</th><th class="c">Status</th><th>Updated</th></tr></thead><tbody>${trs||'<tr><td colspan="6" class="c">No requests found.</td></tr>'}</tbody></table>`,
+   orient,fontSize
+  });
+ }
+
+ // Executive Summary (All-in-One Overview)
+ const actT=allStu.filter(r=>r.s.idle===0).length, wkTot=allStu.reduce((a,r)=>a+r.s.wk,0), instN=allStu.filter(r=>r.ai.installed).length;
+ const avgSyl=allStu.length?Math.round(allStu.reduce((a,r)=>a+r.sp,0)/allStu.length):0;
+ const tMap={};
+ allStu.forEach(r=>{const k=r.ti.label;tMap[k]=tMap[k]||{cnt:0,color:r.ti.color};tMap[k].cnt++});
+ const tRows=Object.entries(tMap).sort((a,b)=>b[1].cnt-a[1].cnt).map(([lbl,o])=>`<tr><td><span class="sw" style="background:${o.color}"></span><b>${esc(lbl)}</b></td><td class="c nw">${o.cnt}</td><td class="c nw">${pct(o.cnt,allStu.length)}%</td></tr>`).join('');
+ const top15=allStu.slice().sort((a,b)=>b.s.wk-a.s.wk).slice(0,15).map((r,i)=>`<tr><td class="c nw"><b>#${i+1}</b></td><td><b>${esc(r.n)}</b></td><td>${esc(r.em)}</td><td class="nw"><b>${dur(r.s.wk)}</b></td><td class="c nw">${r.s.st}d</td><td class="c nw">${r.sp}%</td><td><span class="sw" style="background:${r.ti.color}"></span>${esc(r.ti.label)}</td></tr>`).join('');
+ return openFormattedPdf({
+  title:opts.title||'JEE Tracker — Executive Summary Report',
+  subtitle:`${gen} · Complete platform overview`,
+  badgeNum:allStu.length,badgeLbl:'Students',
+  kpis:showKpis?[['Total Students',allStu.length],['Active Today',actT],['Weekly Study',dur(wkTot)],['Avg Syllabus',avgSyl+'%'],['App Installed',`${instN}/${allStu.length}`]]:null,
+  bodyHtml:`<div class="sec">Top 15 Students This Week</div><table><thead><tr><th class="c">Rank</th><th>Student</th><th>Email</th><th>This Week</th><th class="c">Streak</th><th class="c">Syllabus</th><th>Theme &amp; Colour</th></tr></thead><tbody>${top15}</tbody></table><div class="sec">Theme &amp; Colour Usage</div><table><thead><tr><th>Theme &amp; Accent</th><th class="c">Students</th><th class="c">Share</th></tr></thead><tbody>${tRows}</tbody></table>`,
+  orient,fontSize
+ });
+}
+
+function openPdfExportModal(presetType='students',extraId=''){
+ const f=$('#mf');
+ const defaultTitles={students:'JEE Tracker — Students Report',overview:'JEE Tracker — Executive Summary',leaderboard:'JEE Tracker — Weekly Leaderboard',groups:'JEE Tracker — Study Groups Report',referrals:'JEE Tracker — Referrals Report',survey:'JEE Tracker — Survey Analytics Report',reviews:'JEE Tracker — Student Reviews',requests:'JEE Tracker — Student Requests'};
+ const survOpts=S.surveys.slice().sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).map(sv=>`<option value="${esc(sv.id)}" ${sv.id===extraId?'selected':''}>${esc(sv.title)} (${sv.active?'Live':'Closed'})</option>`).join('');
+ f.innerHTML=`
+  <h3>Custom PDF Report Export</h3>
+  <div class="pdf-sec">1. What data do you want to export?</div>
+  <select id="pdfType">${PDF_TYPES.map(([k,l])=>`<option value="${k}" ${k===presetType?'selected':''}>${l}</option>`).join('')}</select>
+  <div id="pdfSurveyWrap" style="margin-top:8px;display:${presetType==='survey'?'block':'none'}">
+   <div class="pdf-sec">Select Survey</div>
+   ${S.surveys.length?`<select id="pdfSurveyId">${survOpts}</select>`:'<p class="mut" style="margin:4px 0;font-size:12.5px">No surveys created yet.</p>'}
+  </div>
+  <div id="pdfStuWrap" style="display:${presetType==='students'?'block':'none'}">
+   <div class="pdf-sec">Filter &amp; Sort Students</div>
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
+    <select id="pdfStuFlt"><option value="all">All Students</option><option value="today">Active Today</option><option value="week">Active This Week</option><option value="installed">App Installed Only</option><option value="inactive">Inactive 7d+</option></select>
+    <select id="pdfStuSrt"><option value="week">Sort: Weekly Study</option><option value="total">Sort: All-Time Study</option><option value="syllabus">Sort: Syllabus %</option><option value="streak">Sort: Streak</option><option value="name">Sort: Name A–Z</option></select>
+   </div>
+   <div class="row" style="margin-bottom:4px"><span class="pdf-sec" style="margin:0">Columns to Include</span><button type="button" class="btn" id="pdfAllCols" style="margin-left:auto;padding:3px 9px;font-size:11.5px">Toggle All</button></div>
+   <div class="pdf-grid">${PDF_STU_COLS.map(([k,l,d])=>`<label class="pdf-chk"><input type="checkbox" class="pdf-col" value="${k}" ${d?'checked':''}><span>${l}</span></label>`).join('')}</div>
+  </div>
+  <div class="pdf-sec">2. Page Format &amp; Title</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
+   <select id="pdfOrient"><option value="landscape" selected>A4 Landscape (Wide)</option><option value="portrait">A4 Portrait</option></select>
+   <select id="pdfFont"><option value="11.5" selected>Font: Normal (11.5px)</option><option value="13">Font: Large (13px)</option><option value="10">Font: Compact (10px)</option></select>
+  </div>
+  <input id="pdfTitle" value="${esc(defaultTitles[presetType]||'JEE Tracker Report')}" placeholder="Custom PDF Title" style="margin-bottom:8px">
+  <label class="pdf-chk" style="margin-bottom:12px"><input type="checkbox" id="pdfKpis" checked><span>Include top Summary KPI cards</span></label>
+  <div class="row"><button type="button" class="btn" id="pdfCancel">Cancel</button><button type="button" class="btn pri" id="pdfGo" style="margin-left:auto">Generate PDF</button></div>`;
+ $('#md').style.display='flex';
+ const tSel=$('#pdfType'), tInp=$('#pdfTitle');
+ tSel.onchange=()=>{
+  const v=tSel.value;
+  $('#pdfStuWrap').style.display=v==='students'?'block':'none';
+  $('#pdfSurveyWrap').style.display=v==='survey'?'block':'none';
+  tInp.value=defaultTitles[v]||'JEE Tracker Report';
+ };
+ if($('#pdfAllCols'))$('#pdfAllCols').onclick=()=>{
+  const chks=[...f.querySelectorAll('.pdf-col')];
+  const allOn=chks.every(c=>c.checked);
+  chks.forEach((c,i)=>c.checked=allOn?(i<2):true);
+ };
+ $('#pdfCancel').onclick=()=>{$('#md').style.display='none'};
+ $('#pdfGo').onclick=()=>{
+  const v=tSel.value;
+  const cols=[...f.querySelectorAll('.pdf-col:checked')].map(c=>c.value);
+  if(v==='students'&&!cols.length){toast('Select at least 1 column');return}
+  $('#md').style.display='none';
+  runPdfExport({
+   type:v, orient:$('#pdfOrient').value, fontSize:$('#pdfFont').value,
+   title:tInp.value.trim(), kpis:$('#pdfKpis').checked,
+   stuFilter:$('#pdfStuFlt')?$('#pdfStuFlt').value:'all',
+   stuSort:$('#pdfStuSrt')?$('#pdfStuSrt').value:'week',
+   cols, surveyId:$('#pdfSurveyId')?$('#pdfSurveyId').value:''
+  });
+ };
+ f.onsubmit=e=>e.preventDefault();
+}
+function exportStudentsPdf(){openPdfExportModal('students')}
 function setSet(d,k,v){d.settings=d.settings||{};d.settingsU=d.settingsU||{};d.settings[k]=v;d.settingsU[k]=Date.now()}
 function lbTimerMins(d){const w=weekStart(),t=ymd(new Date()),per={};(d.studySessions||[]).forEach(x=>{if(x.src==='timer'&&x.date>=w&&x.date<=t)per[x.date]=(per[x.date]||0)+(+x.minutes||0)});return Math.max(0,Math.min(6720,Math.round(Object.values(per).reduce((a,m)=>a+Math.min(960,m),0))))}
 function studentOpts(filterFn){return Object.entries(S.users).filter(([u,d])=>!filterFn||filterFn(u,d)).map(([u,d])=>({v:u,l:`${nm(u,d)} (${u.slice(0,6)})`})).sort((a,b)=>a.l.localeCompare(b.l))}
@@ -318,9 +644,9 @@ async function removeUserFromGroup(uid,gid){await db.collection('groups').doc(gi
  await syncGroupTotals(gid)}
 function appInst(d){const a=d&&d.settings&&d.settings.appInstall;if(!a||typeof a!=='object')return{tracked:false,installed:false,mode:'Unknown',device:'Unknown',installedAt:null,lastOpened:null};
  return{tracked:true,installed:!!a.installed,mode:a.mode||'Browser',device:a.device||'Unknown',installedAt:a.installedAt||null,lastOpened:a.lastOpened||null}}
-function exportStudentsCsv(){const rows=[['UID','Name','Email / Username','Target Exam','Today (min)','Week (min)','Total (min)','Streak (days)','Best Streak','Syllabus Done','Total Chapters','Tests','On Leaderboard','Group','App Installed','Device','Mode','Last Active']];
+function exportStudentsCsv(){const rows=[['UID','Name','Email / Username','Target Exam','Today (min)','Week (min)','Total (min)','Streak (days)','Best Streak','Syllabus Done','Total Chapters','Tests','On Leaderboard','Group','Theme & Colour','App Installed','Device','Mode','Last Active']];
  Object.entries(S.users).forEach(([u,d])=>{const s=sum(d),chs=activeChapters(d),dn=chs.filter(c=>c.status==='Completed'||c.status==='Revised').length,se=d.settings||{},ai=appInst(d);
-  rows.push([u,nm(u,d),emOf(d),se.targetExam||'',Math.round(s.td),Math.round(s.wk),Math.round(s.tot),s.st,s.best,dn,chs.length,(d.tests||[]).length,se.lbOn?'Yes':'No',(se.grp&&se.grp.name)||'',ai.tracked?(ai.installed?'Yes':'No'):'Unknown',ai.device,ai.mode,s.last||''])});
+  rows.push([u,nm(u,d),emOf(d),se.targetExam||'',Math.round(s.td),Math.round(s.wk),Math.round(s.tot),s.st,s.best,dn,chs.length,(d.tests||[]).length,se.lbOn?'Yes':'No',(se.grp&&se.grp.name)||'',themeInfo(d).label,ai.tracked?(ai.installed?'Yes':'No'):'Unknown',ai.device,ai.mode,s.last||''])});
  const csv=rows.map(r=>r.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(',')).join('\n');
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='jee-students-'+ymd(new Date())+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
 function exportStudentJson(uid){const d=S.users[uid];if(!d)return;const a=document.createElement('a');
@@ -387,8 +713,8 @@ function tbl(h,rows){return `<div class="tw"><table><tr>${h.map(x=>`<th>${x}</th
 function bars(vals,labels,target){const mx=Math.max(...vals,target||0,1);
  return `<div class="chart">${target?`<div class="tl" style="bottom:${target/mx*100}%"></div>`:''}${vals.map(v=>`<div class="b" title="${dur(v)}"><i class="${v?'':'z'}" style="height:${v/mx*100}%"></i></div>`).join('')}</div><div class="xl">${labels.map(l=>`<span>${l}</span>`).join('')}</div>`}
 
-async function load(){const[u,l,g,rv,rf,rb]=await Promise.all([db.collection('users').limit(2000).get(),db.collection('leaderboard').limit(2000).get(),db.collection('groups').limit(500).get(),db.collection('reviews').limit(2000).get().catch(()=>({docs:[]})),db.collection('referrals').limit(2000).get().catch(()=>({docs:[]})),db.collection('referralBoard').limit(2000).get().catch(()=>({docs:[]}))]);
- S.users={};u.forEach(x=>S.users[x.id]=x.data());S.lb=l.docs.map(x=>({id:x.id,...x.data()}));S.groups=g.docs.map(x=>({id:x.id,...x.data()}));S.reviews=rv.docs.map(x=>({id:x.id,...x.data()}));S.referrals=rf.docs.map(x=>({id:x.id,...x.data()}));S.refBoard=rb.docs.map(x=>({id:x.id,...x.data()}))}
+async function load(){const[u,l,g,rv,rf,rb,sv,sr]=await Promise.all([db.collection('users').limit(2000).get(),db.collection('leaderboard').limit(2000).get(),db.collection('groups').limit(500).get(),db.collection('reviews').limit(2000).get().catch(()=>({docs:[]})),db.collection('referrals').limit(2000).get().catch(()=>({docs:[]})),db.collection('referralBoard').limit(2000).get().catch(()=>({docs:[]})),db.collection('surveys').limit(500).get().catch(()=>({docs:[]})),db.collection('surveyResponses').limit(5000).get().catch(()=>({docs:[]}))]);
+ S.users={};u.forEach(x=>S.users[x.id]=x.data());S.lb=l.docs.map(x=>({id:x.id,...x.data()}));S.groups=g.docs.map(x=>({id:x.id,...x.data()}));S.reviews=rv.docs.map(x=>({id:x.id,...x.data()}));S.referrals=rf.docs.map(x=>({id:x.id,...x.data()}));S.refBoard=rb.docs.map(x=>({id:x.id,...x.data()}));S.surveys=sv.docs.map(x=>({id:x.id,...x.data()}));S.surveyResponses=sr.docs.map(x=>({id:x.id,...x.data()}))}
 const REVIEW_FEATURES=[['home','Home & Dashboard'],['chapters','Chapters & Syllabus'],['timetable','Timetable & Planner'],['timer','Study Timer'],['practice','Practice Tracker'],['tests','Mock Tests'],['revision','Spaced Revision'],['board','Leaderboard & Groups'],['design','Design & Speed']];
 const isCurWeekLb=x=>{const w=weekStart(),ws=new Date(w+'T00:00:00').getTime();return x.week===w||(!x.week&&Number(x.updated)>=ws)};
 const isStudyingNow=u=>{const p=S.presence[u];if(p&&p.studying&&(Date.now()-Number(p.lastPing||0))<120000)return true;const lb=S.lb.find(x=>x.id===u);return !!(lb&&(Number(lb.live)||0)>Date.now()-240000)};
@@ -407,10 +733,10 @@ function saveOpenDets(){const v=$('#v');if(!v||!v.dataset.vk)return;const set=ne
 function restoreOpenDets(v,vk){v.dataset.vk=vk;const set=S.openDets[vk];if(set){v.querySelectorAll('details[data-dkey]').forEach(el=>{if(set.has(el.dataset.dkey))el.open=true})}
  v.querySelectorAll('details[data-dkey]').forEach(el=>{el.addEventListener('toggle',()=>{const s=S.openDets[vk]||(S.openDets[vk]=new Set());if(el.open)s.add(el.dataset.dkey);else s.delete(el.dataset.dkey);const eb=$('#expAll');if(eb){const secs=[...v.querySelectorAll('details.card.sec')];eb.textContent=secs.length&&secs.every(x=>x.open)?'Collapse all':'Expand all'}})});
  const eb=$('#expAll');if(eb){const secs=[...v.querySelectorAll('details.card.sec')];eb.textContent=secs.length&&secs.every(x=>x.open)?'Collapse all':'Expand all'}}
-function nav(){const t=[['overview','Overview'],['students','Students'],['groups','Groups'],['board','Leaderboard'],['referrals','Referrals'],['requests','Requests'],['reviews','Reviews'],['notices','Notices']];
+function nav(){const t=[['overview','Overview'],['students','Students'],['groups','Groups'],['board','Leaderboard'],['referrals','Referrals'],['surveys','Surveys'],['requests','Requests'],['reviews','Reviews'],['notices','Notices']];
  $('#nav').innerHTML=t.map(([k,l])=>`<button data-k="${k}" class="${S.tab===k&&!S.open?'on':''}">${l}${k==='notices'&&unread()?`<i>${unread()}</i>`:k==='requests'&&unreadReq()?`<i>${unreadReq()}</i>`:k==='referrals'&&pendingRefCnt()?`<i>${pendingRefCnt()}</i>`:''}</button>`).join('')}
 $('#nav').onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(k){saveOpenDets();S.tab=k;S.open=null;render();scrollTo(0,0)}};
-function render(){saveOpenDets();nav();const v=$('#v'),vk=curViewKey();if(S.open){student(v);restoreOpenDets(v,vk);return}({overview:overview,students:students,groups:groups,board:board,referrals:referralsView,requests:requestsView,reviews:reviewsView,notices:notices})[S.tab](v);restoreOpenDets(v,vk)}
+function render(){saveOpenDets();nav();const v=$('#v'),vk=curViewKey();if(S.open){student(v);restoreOpenDets(v,vk);return}({overview:overview,students:students,groups:groups,board:board,referrals:referralsView,surveys:surveysView,requests:requestsView,reviews:reviewsView,notices:notices})[S.tab](v);restoreOpenDets(v,vk)}
 
 function ovLiveHtml(){const on=browsingOnlineList(),st=studyingList();
  return `<div class="card">
@@ -484,6 +810,7 @@ function overview(v){const all=Object.entries(S.users).map(([u,d])=>({u,d,n:nm(u
    ${tbl(['Student','Device','Last active',''],brList.map(r=>`<tr><td><a href="#" data-o="${r.u}" style="color:var(--accent-ink);font-weight:600">${esc(r.n)}</a></td><td>${esc(r.ai.device)}</td><td>${r.s.last||'never'}</td><td><button class="s" data-n1="${r.u}">Notice</button></td></tr>`))}
   </details>
  </div>
+ <div class="card"><h3 style="margin:0 0 10px">Theme &amp; Colour Usage<small>${all.length} students</small></h3>${(()=>{const tm={};all.forEach(r=>{const ti=themeInfo(r.d);if(!tm[ti.label])tm[ti.label]={n:0,c:ti.color};tm[ti.label].n++});return Object.entries(tm).sort((a,b)=>b[1].n-a[1].n).map(([k,v])=>`<div style="margin:0 0 8px"><div class="row"><b class="sp" style="display:flex;align-items:center;gap:7px"><i style="width:10px;height:10px;border-radius:50%;background:${v.c};display:inline-block;border:1px solid rgba(128,128,128,.35)"></i>${esc(k)}</b><span class="mut">${v.n} (${pct(v.n,all.length)}%)</span></div><div class="bar"><i style="width:${pct(v.n,all.length)}%;background:${v.c}"></i></div></div>`).join('')})()}</div>
  ${flags.length?`<div class="card" style="border-color:var(--red)"><div class="row" style="margin-bottom:8px"><h3 class="sp" style="margin:0;color:var(--red)">⚠ Anti-Cheat / Audit Alerts<small>${flags.length} flag${flags.length===1?'':'s'}</small></h3></div>
   ${tbl(['Student','Alert',''],flags.map(fl=>`<tr><td><a href="#" data-o="${fl.u}" style="color:var(--accent-ink);font-weight:600">${esc(fl.name)}</a></td><td>${esc(fl.reason)}</td><td>${fl.kind==='lb'?`<button class="s" data-fixlb="${fl.u}:${fl.verified}">Fix to ${dur(fl.verified)}</button>`:`<button class="s" data-o="${fl.u}">Inspect</button>`}</td></tr>`))}</div>`:''}
  <div class="card"><h3>Platform study time (last 14 days)<small>${dur(v14.reduce((a,b)=>a+b,0))} total</small></h3>${bars(v14,d14.map(x=>x.slice(8)),0)}</div>
@@ -523,9 +850,9 @@ function students(v){const q=S.q.toLowerCase(),all=Object.entries(S.users).map((
  <div class="card"><div class="row"><div class="sp" style="min-width:180px"><input id="q" placeholder="Search name, email, ID, or group" value="${esc(S.q)}"></div>
  <select id="so">${[['week','Sort: this week'],['today','Sort: today'],['total','Sort: total'],['streak','Sort: streak'],['recent','Sort: last active'],['name','Sort: name']].map(([k,l])=>`<option value="${k}"${S.sort===k?' selected':''}>${l}</option>`).join('')}</select></div>
  <div class="row" style="margin-top:10px"><div class="seg" id="fl">${[['all','All'],['studying','Studying now'],['online','Online now'],['active','Active today'],['inactive','Inactive'],['inst','Installed'],['noinst','Browser only'],['nosync','Not synced'],['lb','Leaderboard'],['grp','In group'],['nogrp','No group']].map(([k,l])=>`<button data-f="${k}" class="${S.flt===k?'on':''}">${l}</button>`).join('')}</div><span class="sp"></span>
- <button class="s" id="selAll">${rows.length&&rows.every(r=>S.sel.has(r.u))?'Unselect shown':'Select shown'}</button><button class="s" id="cmpBtn">Compare</button><button class="s" id="ex">Export CSV</button><button class="s" id="bi">Notice inactive</button><button class="s p" id="bc">Notice all</button></div></div>
+ <button class="s" id="selAll">${rows.length&&rows.every(r=>S.sel.has(r.u))?'Unselect shown':'Select shown'}</button><button class="s" id="cmpBtn">Compare</button><button class="s" id="exPdf">Export PDF</button><button class="s" id="ex">Export CSV</button><button class="s" id="bi">Notice inactive</button><button class="s p" id="bc">Notice all</button></div></div>
  ${selCount?`<div class="bulk"><b>${selCount} selected</b><span class="sp"></span><button class="s p" id="bkNotice">Send notice</button><button class="s" id="bkLb">Force-add to leaderboard</button><button class="s" id="bkGrp">Add to group</button><button class="s" id="bkClr">Clear</button></div>`:''}
- <div class="stl">${rows.map(r=>{const[l,c]=stState(r.s),se=r.d.settings||{},ck=S.sel.has(r.u);return `<div class="st${ck?' sel':''}" data-u="${r.u}"><div class="top"><input type="checkbox" class="chk" data-ck="${r.u}"${ck?' checked':''}><div class="av">${esc(r.n.trim().charAt(0).toUpperCase()||'S')}</div><div class="sp" style="min-width:0"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(r.n)}</b><span class="mut" style="display:block;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${emOf(r.d)?esc(emOf(r.d)):'Email not synced'}</span><span class="mut" style="font-size:12px">${esc(se.targetExam||'—')}${se.grp?.name?' · '+esc(se.grp.name):''}${se.lbOn?' · 🏆':''}${appInst(r.d).installed?' · 📲':''}${se.adminNote?' · 📝':''}${se.pushSub&&se.pushSub.endpoint?' · 🔔':''}</span></div><span data-live-badge="${r.u}">${studentLiveBadgeHtml(r.u,r.s)}</span></div>
+ <div class="stl">${rows.map(r=>{const[l,c]=stState(r.s),se=r.d.settings||{},ck=S.sel.has(r.u);return `<div class="st${ck?' sel':''}" data-u="${r.u}"><div class="top"><input type="checkbox" class="chk" data-ck="${r.u}"${ck?' checked':''}><div class="av">${avInner(r.u,r.d)}</div><div class="sp" style="min-width:0"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(r.n)}</b><span class="mut" style="display:block;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${emOf(r.d)?esc(emOf(r.d)):'Email not synced'}</span><span class="mut" style="font-size:12px">${esc(se.targetExam||'—')}${se.grp?.name?' · '+esc(se.grp.name):''}${se.lbOn?' · 🏆':''}${appInst(r.d).installed?' · 📲':''}${se.adminNote?' · 📝':''}${se.pushSub&&se.pushSub.endpoint?' · 🔔':''} · ${themeDotHtml(r.d)}</span></div><span data-live-badge="${r.u}">${studentLiveBadgeHtml(r.u,r.s)}</span></div>
  <div class="mini">${r.s.d7.map(m=>`<i class="${m?'':'z'}" style="height:${Math.max(m/maxw*100,8)}%"></i>`).join('')}</div>
  <div class="nums"><div><b>${dur(r.s.td)}</b><span>Today</span></div><div><b>${dur(r.s.wk)}</b><span>Week</span></div><div><b>${dur(r.s.tot)}</b><span>Total</span></div><div><b>${r.s.st}d</b><span>Streak</span></div></div></div>`}).join('')||'<div class="card mut">No students match.</div>'}</div>`;
  $('#q').oninput=e=>{S.q=e.target.value;const p=e.target.selectionStart;students(v);$('#q').focus();$('#q').setSelectionRange(p,p)};
@@ -536,6 +863,7 @@ function students(v){const q=S.q.toLowerCase(),all=Object.entries(S.users).map((
  $('#selAll').onclick=()=>{const allSel=rows.length&&rows.every(r=>S.sel.has(r.u));rows.forEach(r=>allSel?S.sel.delete(r.u):S.sel.add(r.u));students(v)};
  $('#cmpBtn').onclick=openCompareModal;
  $('#ex').onclick=exportStudentsCsv;
+ $('#exPdf').onclick=exportStudentsPdf;
  $('#bc').onclick=()=>sendNotice(Object.keys(S.users));
  $('#bi').onclick=()=>sendNotice(all.filter(r=>r.s.idle===null||r.s.idle>=3).map(r=>r.u));
  if($('#bkClr'))$('#bkClr').onclick=()=>{S.sel.clear();students(v)};
@@ -592,9 +920,9 @@ function student(v){const u=S.open,d=S.users[u];if(!d){S.open=null;return render
  /* revisions */
  const open=rv.filter(r=>!r.completed).sort((a,b)=>(a.dueDate||'').localeCompare(b.dueDate||'')),over=open.filter(r=>r.dueDate<t0).length,dueT=open.filter(r=>r.dueDate===t0).length;
  const lbRow=S.lb.find(x=>x.id===u&&isCurWeekLb(x)),onLb=!!(se.lbOn||lbRow),curGrp=se.grp&&se.grp.code?se.grp:null,ai=appInst(d),prNow=isOnlineNow(u)||isStudyingNow(u)?(S.presence[u]||{view:'timer',studying:isStudyingNow(u)}):null;
- v.innerHTML=`<div class="row" style="margin-bottom:12px"><button id="bk">← All students</button><span class="sp"></span><button id="nt" class="p">Send notice</button><button id="rn">Rename</button><button id="dl" class="d">Delete</button></div>
- <div class="hero"><div class="row" style="flex-wrap:nowrap"><div class="av" style="background:rgba(255,255,255,.2);width:52px;height:52px;flex-basis:52px;font-size:20px">${esc(nm(u,d).trim().charAt(0).toUpperCase()||'S')}</div><div class="sp"><h2>${esc(nm(u,d))}</h2><p>${emOf(d)?esc(emOf(d))+' · ':''}${esc(se.targetExam||'—')} · ID ${u}</p></div></div>
- <div class="chips"><span id="stLiveChip"${prNow?'':' hidden'} style="background:rgba(34,197,94,.28);color:#a7f3d0">${prNow?`<i class="on-dot" style="margin-right:6px"></i>${prNow.studying?'⏱ Studying now':'Online now'} · ${esc(prNow.view||'home')}`:''}</span><span>${stl}</span><span>Last active ${s.last||'never'}</span><span>${s.n} sessions</span><span>${onLb?'On leaderboard':'Not on leaderboard'}</span><span>${ai.tracked?(ai.installed?'📲 App installed ('+esc(ai.device)+')':'🌐 Browser ('+esc(ai.device)+')'):'App status not synced'}</span>${curGrp?`<span>Group: ${esc(curGrp.name||curGrp.code)}</span>`:''}${g?`<span>Goal: ${esc(GOAL_LABELS[g.type]||g.type)} ${esc(g.value)}</span>`:''}${d.updatedAt?`<span>Synced ${new Date(d.updatedAt).toLocaleString()}</span>`:''}</div></div>
+ v.innerHTML=`<div class="row" style="margin-bottom:12px"><button id="bk">← All students</button><span class="sp"></span><button id="nt" class="p">Send notice</button>${photoUrlOf(d)?'<button id="rmph" class="d">Remove photo</button>':''}<button id="rn">Rename</button><button id="dl" class="d">Delete</button></div>
+ <div class="hero"><div class="row" style="flex-wrap:nowrap"><div class="av" style="background:rgba(255,255,255,.2);width:52px;height:52px;flex-basis:52px;font-size:20px">${avInner(u,d)}</div><div class="sp"><h2>${esc(nm(u,d))}</h2><p>${emOf(d)?esc(emOf(d))+' · ':''}${esc(se.targetExam||'—')} · ID ${u}</p></div></div>
+ <div class="chips"><span id="stLiveChip"${prNow?'':' hidden'} style="background:rgba(34,197,94,.28);color:#a7f3d0">${prNow?`<i class="on-dot" style="margin-right:6px"></i>${prNow.studying?'⏱ Studying now':'Online now'} · ${esc(prNow.view||'home')}`:''}</span><span>${stl}</span><span>Last active ${s.last||'never'}</span><span>${s.n} sessions</span><span>${onLb?'On leaderboard':'Not on leaderboard'}</span><span>${ai.tracked?(ai.installed?'📲 App installed ('+esc(ai.device)+')':'🌐 Browser ('+esc(ai.device)+')'):'App status not synced'}</span><span>${themeDotHtml(d)}</span>${curGrp?`<span>Group: ${esc(curGrp.name||curGrp.code)}</span>`:''}${g?`<span>Goal: ${esc(GOAL_LABELS[g.type]||g.type)} ${esc(g.value)}</span>`:''}${d.updatedAt?`<span>Synced ${new Date(d.updatedAt).toLocaleString()}</span>`:''}</div></div>
  <div class="card"><div class="row"><button class="s p" id="slb">${onLb?'Sync / Update leaderboard':'Force add to leaderboard'}</button>${onLb?'<button class="s d" id="srlb">Remove from leaderboard</button>':''}<button class="s" id="sgrp">${curGrp?'Change group':'Add to group'}</button>${curGrp?'<button class="s d" id="srgrp">Remove from group</button>':''}<button class="s" id="setg">Edit targets</button><button class="s" id="sgoal">Edit goal</button><button class="s" id="snote">Admin note</button><button class="s" id="bjson">Backup JSON</button><button class="s" id="rjson">Restore JSON</button><span class="sp"></span><button class="s" id="expAll">Expand all</button></div></div>
  ${se.adminNote?`<div class="card" style="background:var(--amber-tint);border-color:var(--amber)"><div class="row"><b class="sp" style="color:var(--amber)">📝 Private Admin Note</b><button class="s" id="snote2">Edit</button></div><p style="margin:6px 0 0;white-space:pre-wrap">${esc(se.adminNote)}</p></div>`:''}
  <div class="card"><div class="tiles"><div class="tile"><b>${dur(s.td)}</b><span>Today</span>${tgt?`<small>target ${dur(tgt)}</small>`:''}</div><div class="tile"><b>${dur(s.wk)}</b><span>This week</span></div><div class="tile"><b>${dur(s.tot)}</b><span>Total</span></div><div class="tile"><b>${s.st} days</b><span>Streak</span><small>best ${s.best}d</small></div>
@@ -611,9 +939,11 @@ function student(v){const u=S.open,d=S.users[u];if(!d){S.open=null;return render
  <details class="card sec" data-dkey="st-rev"><summary><span class="sp">Revisions</span><small>${over} overdue · ${dueT} today · ${rv.filter(r=>r.completed).length} done</small></summary><div class="sec-body"><div class="row" style="margin-bottom:10px"><span class="mut">${open.length} pending</span><span class="sp"></span>${over?`<button id="rovr" class="s">Move ${over} overdue to today</button>`:''}<button id="ar" class="s">Add revision</button></div>${tbl(['Chapter','Round','Due','Status',''],open.slice(0,40).map(x=>`<tr><td>${esc(cn[x.chapterId]?cn[x.chapterId].name:(x.title||x.chapterId||'—'))}${cn[x.chapterId]?`<br><span class="mut">${esc(cn[x.chapterId].subject)}</span>`:''}</td><td>${x.round||'—'}</td><td>${esc(x.dueDate||'')}</td><td>${x.dueDate<t0?'<span class="badge r">Overdue</span>':x.dueDate===t0?'<span class="badge a">Today</span>':'<span class="badge">Upcoming</span>'}</td><td style="white-space:nowrap"><button class="s" data-rdone="${x.id}">Done</button> <button class="s" data-er="${x.id}">Date</button> <button class="s d" data-d="revisions:${x.id}">Delete</button></td></tr>`))}</div></details>
  <details class="card sec" data-dkey="st-sess"><summary><span class="sp">Study sessions</span><small>${s.n} total · latest 100</small></summary><div class="sec-body"><div class="row" style="margin-bottom:10px"><span class="mut">Timer + manual + admin sessions</span><span class="sp"></span><button id="as" class="s">Add session</button></div>${tbl(['Date','From – to','Length','Subject / chapter','Type',''],ss.map(x=>`<tr><td>${esc(x.date)}</td><td>${x.start&&x.end?hm(x.start)+' – '+hm(x.end):'<span class="mut">not recorded</span>'}</td><td>${dur(x.minutes)}</td><td>${esc(x.subject||'—')}${x.chapter?' · '+esc(x.chapter):''}</td><td><span class="badge">${esc(x.type||'Study')}</span> <span class="mut">${esc(x.src||'')}</span></td><td style="white-space:nowrap"><button class="s" data-es="${x.id}">Edit</button> <button class="s d" data-d="studySessions:${x.id}">Delete</button></td></tr>`))}</div></details>
  <details class="card sec" data-dkey="st-tt"><summary><span class="sp">Timetable</span><small>${(d.timeBlocks||[]).length} blocks</small></summary><div class="sec-body"><div class="row" style="margin-bottom:10px"><span class="mut">One-off and repeating time blocks</span><span class="sp"></span><button id="ab" class="s">Add block</button></div>${tbl(['Time','Title / subject','Kind','Schedule',''],(d.timeBlocks||[]).slice(0,50).map(x=>`<tr><td>${esc(x.start||'')} – ${esc(x.end||'')}</td><td><b>${esc(x.title||x.chapter||x.kind||'Block')}</b>${x.subject?`<br><span class="mut">${esc(x.subject)}${x.chapter?' · '+esc(x.chapter):''}</span>`:''}</td><td><span class="badge">${esc(x.kind||'Study')}</span></td><td>${x.repeat==='days'?'Repeats ('+(x.days||[]).map(n=>['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][n]).join(',')+')':esc(x.date||'—')}</td><td><button class="s d" data-d="timeBlocks:${x.id}">Delete</button></td></tr>`))}</div></details>
- <details class="card sec" data-dkey="st-prof"><summary><span class="sp">Profile and targets</span><small>${esc(se.targetExam||'—')} · ${se.dailyStudyHours!=null?se.dailyStudyHours+'h/day':'—'}</small></summary><div class="sec-body"><div class="kv">${[['Email / Account',emOf(d)||'Not synced yet'],['Exam',se.targetExam],['JEE Main',se.jeeMainDate],['JEE Advanced',se.jeeAdvancedDate],['Daily study',se.dailyStudyHours!=null?se.dailyStudyHours+'h':null],['Daily questions',se.dailyQuestionTarget],['Daily revisions',se.dailyRevisionTarget],['Pomodoro',se.pomodoroMinutes?se.pomodoroMinutes+' / '+se.pomodoroBreak+' min':null],['Streak minimum',Math.max(60,Number(se.minStudyMinutesForStreak)||60)+' min'],['Leaderboard',onLb?'Enabled':'Off'],['Study group',curGrp?`${curGrp.name} (${curGrp.code})`:'None'],['Goal',g?(GOAL_LABELS[g.type]||g.type)+': '+g.value+(g.dream?' (dream '+g.dream+')':''):null],['Target college',se.targetCollegeId==='custom'?(se.customCollegeName||'Custom'):(COLLEGES[se.targetCollegeId]||se.targetCollegeId||null)],['App installed',ai.tracked?(ai.installed?`Yes (${ai.mode} · ${ai.device})`:`No (Browser · ${ai.device})`):'Not synced yet'],['App look',[se.theme,se.accent].filter(Boolean).join(' / ')],['Time blocks',(d.timeBlocks||[]).length]].map(([k,x])=>`<div><span>${k}</span><b>${esc(x==null||x===''?'—':x)}</b></div>`).join('')}</div></div></details>`;
+ <details class="card sec" data-dkey="st-prof"><summary><span class="sp">Profile and targets</span><small>${esc(se.targetExam||'—')} · ${se.dailyStudyHours!=null?se.dailyStudyHours+'h/day':'—'}</small></summary><div class="sec-body"><div class="kv">${[['Email / Account',emOf(d)||'Not synced yet'],['Exam',se.targetExam],['JEE Main',se.jeeMainDate],['JEE Advanced',se.jeeAdvancedDate],['Daily study',se.dailyStudyHours!=null?se.dailyStudyHours+'h':null],['Daily questions',se.dailyQuestionTarget],['Daily revisions',se.dailyRevisionTarget],['Pomodoro',se.pomodoroMinutes?se.pomodoroMinutes+' / '+se.pomodoroBreak+' min':null],['Streak minimum',Math.max(60,Number(se.minStudyMinutesForStreak)||60)+' min'],['Leaderboard',onLb?'Enabled':'Off'],['Study group',curGrp?`${curGrp.name} (${curGrp.code})`:'None'],['Goal',g?(GOAL_LABELS[g.type]||g.type)+': '+g.value+(g.dream?' (dream '+g.dream+')':''):null],['Target college',se.targetCollegeId==='custom'?(se.customCollegeName||'Custom'):(COLLEGES[se.targetCollegeId]||se.targetCollegeId||null)],['App installed',ai.tracked?(ai.installed?`Yes (${ai.mode} · ${ai.device})`:`No (Browser · ${ai.device})`):'Not synced yet'],['Theme & Colour',themeInfo(d).label],['Time blocks',(d.timeBlocks||[]).length]].map(([k,x])=>`<div><span>${k}</span><b>${esc(x==null||x===''?'—':x)}</b></div>`).join('')}</div></div></details>`;
  const go=async f=>{try{const sy=window.scrollY;await f();render();scrollTo(0,sy)}catch(e){toast('Failed: '+e.message)}};
  $('#bk').onclick=()=>{S.open=null;render()};$('#nt').onclick=()=>sendNotice([u]);
+ if($('#rmph'))$('#rmph').onclick=async()=>{if(!await sure('Remove this student’s profile photo (private & public)?'))return;
+  go(async()=>{await mutate(u,x=>{setSet(x,'photoSvg','');setSet(x,'photoPublic',false)});await db.collection('avatars').doc(u).delete().catch(()=>{});toast('Profile photo removed')})};
  $('#rn').onclick=async()=>{const r=await ask('Rename student',[{l:'Name',v:nm(u,d)}]);if(r&&r[0])go(async()=>{await mutate(u,x=>setSet(x,'studentName',r[0]));
   await db.collection('leaderboard').doc(u).update({name:r[0]}).catch(()=>{});
   const grp=d.settings&&d.settings.grp;if(grp&&grp.code)await db.collection('groups').doc(grp.code).collection('members').doc(u).update({name:r[0]}).catch(()=>{})})};
@@ -674,6 +1004,7 @@ function student(v){const u=S.open,d=S.users[u];if(!d){S.open=null;return render
   await db.collection('presence').doc(u).delete().catch(()=>{});
   await db.collection('referrals').doc(u).delete().catch(()=>{});
   await db.collection('referralBoard').doc(u).delete().catch(()=>{});
+  await db.collection('avatars').doc(u).delete().catch(()=>{});
   await db.collection('users').doc(u).delete();delete S.users[u];S.open=null;await load();toast('Student deleted');render()}catch(e){toast('Failed: '+e.message)}};
  $('#as').onclick=async()=>{const r=await ask('Add study session',[{l:'Date',t:'date',v:ymd(new Date())},{l:'Minutes',t:'number'},{l:'Subject',o:SUBS},{l:'Chapter (optional)'},{l:'Type',o:['Study','Practice','Revision','Mock']}]);
   if(r&&+r[1]>0)go(()=>add(u,'studySessions',{date:r[0],minutes:+r[1],subject:r[2],chapter:r[3],type:r[4],src:'admin'}))};
@@ -1096,20 +1427,272 @@ $('#lk').onclick=()=>{const f=$('#mf');
  f.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{LOOK.t=b.dataset.t;save()});f.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{LOOK.a=b.dataset.a;save()});
  $('#lx').onclick=()=>{$('#md').style.display='none'};f.onsubmit=e=>e.preventDefault()};
 
+
+/* ===== Surveys & Analytics ===== */
+let svDraft={title:'',desc:'',push:true,qs:[{id:'q1',type:'mcq',text:'',options:'Option 1\nOption 2\nOption 3',required:true}]};
+function svResetDraft(){svDraft={title:'',desc:'',push:true,qs:[{id:'q1',type:'mcq',text:'',options:'Option 1\nOption 2\nOption 3',required:true}]}}
+function svCaptureDraft(v){
+ const ti=v.querySelector('#svTitle'),ds=v.querySelector('#svDesc'),ps=v.querySelector('#svPush');
+ if(ti)svDraft.title=ti.value; if(ds)svDraft.desc=ds.value; if(ps)svDraft.push=ps.checked;
+ v.querySelectorAll('.sv-qcard').forEach((el,idx)=>{
+  const q=svDraft.qs[idx]; if(!q)return;
+  const qt=el.querySelector('.sv-qt'),ty=el.querySelector('.sv-qtype'),op=el.querySelector('.sv-qopt'),rq=el.querySelector('.sv-qreq');
+  if(qt)q.text=qt.value; if(ty)q.type=ty.value; if(op)q.options=op.value; if(rq)q.required=rq.checked;
+ });
+}
+function exportSurveyCsv(sv,resps){
+ const qs=sv.questions||[];
+ const hdr=['Student','Email','Submitted At',...qs.map((q,i)=>`Q${i+1}: ${q.text}`)];
+ const rows=[hdr];
+ resps.forEach(r=>{
+  const d=S.users[r.uid];
+  const row=[r.name||(d?nm(r.uid,d):r.uid),r.email||(d?emOf(d):'')||'',r.submittedAt?new Date(r.submittedAt).toLocaleString():''];
+  qs.forEach(q=>{
+   const val=(r.answers||{})[q.id];
+   if(Array.isArray(val))row.push(val.join('; '));
+   else if(val===undefined||val===null)row.push('');
+   else row.push(String(val));
+  });
+  rows.push(row);
+ });
+ const csv=rows.map(r=>r.map(x=>`"${String(x).replace(/"/g,'""')}"`).join(',')).join('\n');
+ const a=document.createElement('a');
+ a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+ a.download=`survey-${(sv.title||'report').toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,32)}-${ymd(new Date())}.csv`;
+ a.click();
+}
+function surveysView(v){
+ const totUsers=Object.keys(S.users).length;
+ const list=[...S.surveys].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+ if(!S.sopen&&list.length)S.sopen=list[0].id;
+ if(S.sopen&&!list.some(x=>x.id===S.sopen))S.sopen=list.length?list[0].id:null;
+ const cur=list.find(x=>x.id===S.sopen)||null;
+ const respBySurvey={};
+ S.surveyResponses.forEach(r=>{(respBySurvey[r.surveyId]=respBySurvey[r.surveyId]||[]).push(r)});
+
+ const builderHtml=S.snew?`<div class="card" style="margin-bottom:14px">
+  <div class="row" style="margin-bottom:10px"><h3 class="sp" style="margin:0">Create &amp; Push New Survey</h3><button class="btn" id="svCancel">Cancel</button></div>
+  <div style="display:grid;gap:9px;margin-bottom:12px">
+   <input id="svTitle" placeholder="Survey Title (e.g., Study Schedule & App Feedback)" value="${esc(svDraft.title)}">
+   <input id="svDesc" placeholder="Short description (optional — shown under title on student Home)" value="${esc(svDraft.desc)}">
+   <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink);cursor:pointer"><input type="checkbox" id="svPush" ${svDraft.push?'checked':''} style="width:auto"> Send Push Notification to all students when published</label>
+  </div>
+  <div id="svQs">${svDraft.qs.map((q,i)=>`<div class="sv-qcard" data-qi="${i}">
+   <div class="sv-qhead">
+    <span class="sv-qnum">Question ${i+1}</span>
+    <select class="sv-qtype" style="width:auto;min-width:190px">
+     <option value="mcq" ${q.type==='mcq'?'selected':''}>Multiple Choice (Single)</option>
+     <option value="multi" ${q.type==='multi'?'selected':''}>Multiple Select (Checkboxes)</option>
+     <option value="rating" ${q.type==='rating'?'selected':''}>Rating (1–5 Stars)</option>
+     <option value="text" ${q.type==='text'?'selected':''}>Short Answer (Text)</option>
+    </select>
+    <label style="display:flex;align-items:center;gap:5px;font-size:12px;color:var(--mut);cursor:pointer;margin-left:auto"><input type="checkbox" class="sv-qreq" ${q.required?'checked':''} style="width:auto"> Required</label>
+    ${svDraft.qs.length>1?`<button class="btn dng sv-qdel" data-qi="${i}" style="padding:4px 9px;font-size:12px">Remove</button>`:''}
+   </div>
+   <input class="sv-qt" placeholder="Type your question here…" value="${esc(q.text)}" style="margin-bottom:${(q.type==='mcq'||q.type==='multi')?'8px':'0'}">
+   ${(q.type==='mcq'||q.type==='multi')?`<textarea class="sv-qopt" rows="3" placeholder="Write one option per line…">${esc(q.options||'')}</textarea><div class="mut" style="font-size:11px;margin-top:3px">One option per line (minimum 2 options)</div>`:''}
+  </div>`).join('')}</div>
+  <div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap">
+   <button class="btn" id="svAddQ">+ Add Question</button>
+   <button class="btn pri" id="svPub" style="margin-left:auto">Publish Survey to Home Page</button>
+  </div>
+ </div>`:'';
+
+ let analyticsHtml='';
+ if(cur){
+  const resps=(respBySurvey[cur.id]||[]).slice().sort((a,b)=>(b.submittedAt||0)-(a.submittedAt||0));
+  const rate=totUsers?Math.round((resps.length/totUsers)*100):0;
+  const qs=cur.questions||[];
+  const ratingQs=qs.filter(q=>q.type==='rating');
+  let allRatings=[];
+  ratingQs.forEach(q=>resps.forEach(r=>{const n=Number((r.answers||{})[q.id]);if(n>=1&&n<=5)allRatings.push(n)}));
+  const overallAvg=allRatings.length?(allRatings.reduce((a,b)=>a+b,0)/allRatings.length).toFixed(2):null;
+
+  const qCardsHtml=qs.map((q,qi)=>{
+   if(q.type==='mcq'||q.type==='multi'){
+    const opts=q.options||[];
+    const counts={}; opts.forEach(o=>counts[o]=0);
+    let answered=0;
+    resps.forEach(r=>{
+     const val=(r.answers||{})[q.id];
+     if(q.type==='mcq'&&val){answered++;counts[val]=(counts[val]||0)+1}
+     else if(q.type==='multi'&&Array.isArray(val)&&val.length){answered++;val.forEach(x=>{counts[x]=(counts[x]||0)+1})}
+    });
+    const maxCnt=Math.max(0,...Object.values(counts));
+    const topOpt=maxCnt>0?Object.entries(counts).find(([,c])=>c===maxCnt)[0]:'';
+    const bars=Object.entries(counts).map(([opt,cnt])=>{
+     const p=answered?Math.round((cnt/answered)*100):0;
+     return `<div class="sv-bar-row"><div class="sv-bar-head"><span><b>${esc(opt)}</b></span><span class="mut"><b>${p}%</b> · ${cnt} ${cnt===1?'vote':'votes'}</span></div><div class="sv-bar-track"><div class="sv-bar-fill ${cnt===maxCnt&&cnt>0?'top':''}" style="width:${p}%"></div></div></div>`;
+    }).join('');
+    return `<div class="card" style="margin-bottom:10px">
+     <div class="row" style="margin-bottom:6px"><span class="sv-qnum">Q${qi+1} · ${q.type==='mcq'?'Multiple Choice':'Multi-Select'}</span><span class="mut" style="font-size:12px;margin-left:auto">${answered} answered${topOpt?` · Top: <b>${esc(topOpt)}</b>`:''}</span></div>
+     <h4 style="margin:4px 0 10px;font-size:15px">${esc(q.text)}</h4>
+     ${bars||'<p class="mut">No options configured.</p>'}
+    </div>`;
+   }
+   if(q.type==='rating'){
+    const dist={5:0,4:0,3:0,2:0,1:0};
+    let sumR=0,cntR=0;
+    resps.forEach(r=>{const n=Number((r.answers||{})[q.id]);if(n>=1&&n<=5){dist[n]++;sumR+=n;cntR++}});
+    const avg=cntR?(sumR/cntR).toFixed(2):'—';
+    const bars=[5,4,3,2,1].map(st=>{
+     const c=dist[st],p=cntR?Math.round((c/cntR)*100):0;
+     return `<div class="sv-bar-row"><div class="sv-bar-head"><span><b>${st} ★</b></span><span class="mut"><b>${p}%</b> · ${c}</span></div><div class="sv-bar-track"><div class="sv-bar-fill ${st>=4?'top':''}" style="width:${p}%"></div></div></div>`;
+    }).join('');
+    return `<div class="card" style="margin-bottom:10px">
+     <div class="row" style="margin-bottom:6px"><span class="sv-qnum">Q${qi+1} · Rating (1–5)</span><span class="mut" style="font-size:12px;margin-left:auto">${cntR} ratings</span></div>
+     <h4 style="margin:4px 0 8px;font-size:15px">${esc(q.text)}</h4>
+     <div class="row" style="align-items:baseline;gap:10px;margin-bottom:8px"><span class="sv-star-big">${avg}${cntR?' / 5.0 ★':''}</span><span class="mut" style="font-size:12px">Average score</span></div>
+     ${bars}
+    </div>`;
+   }
+   const texts=resps.map(r=>({r,txt:String((r.answers||{})[q.id]||'').trim()})).filter(x=>x.txt);
+   return `<div class="card" style="margin-bottom:10px">
+    <div class="row" style="margin-bottom:6px"><span class="sv-qnum">Q${qi+1} · Short Answer</span><span class="mut" style="font-size:12px;margin-left:auto">${texts.length} responses</span></div>
+    <h4 style="margin:4px 0 8px;font-size:15px">${esc(q.text)}</h4>
+    ${texts.length?`<div class="sv-ans-list">${texts.map(({r,txt})=>`<div class="sv-ans-item"><div class="sv-ans-meta"><a href="#" class="sv-open-stu" data-u="${esc(r.uid)}" style="font-weight:700;color:var(--a-text);text-decoration:none">${esc(r.name||(S.users[r.uid]?nm(r.uid,S.users[r.uid]):'Student'))}</a><span>${r.submittedAt?new Date(r.submittedAt).toLocaleString():''}</span></div><div class="sv-ans-txt">${esc(txt)}</div></div>`).join('')}</div>`:'<p class="mut" style="font-size:13px">No text answers yet.</p>'}
+   </div>`;
+  }).join('');
+
+  const indivRows=resps.map(r=>{
+   const d=S.users[r.uid];
+   const stuName=r.name||(d?nm(r.uid,d):r.uid);
+   return `<tr><td><a href="#" class="sv-open-stu" data-u="${esc(r.uid)}" style="font-weight:700;color:var(--a-text);text-decoration:none">${esc(stuName)}</a><div class="mut" style="font-size:11px">${esc(r.email||(d?emOf(d):'')||'')}</div></td><td style="white-space:nowrap;font-size:12px">${r.submittedAt?new Date(r.submittedAt).toLocaleString():'—'}</td>${qs.map(q=>{const val=(r.answers||{})[q.id];const s=Array.isArray(val)?val.join(', '):(val===undefined||val===null||val===''?'—':(q.type==='rating'?val+' ★':String(val)));return `<td>${esc(s)}</td>`}).join('')}</tr>`;
+  }).join('');
+
+  analyticsHtml=`<div class="card" style="margin-bottom:12px">
+   <div class="row" style="gap:8px;flex-wrap:wrap;align-items:flex-start">
+    <div style="flex:1;min-width:200px">
+     <div class="row" style="gap:8px;margin-bottom:4px"><span class="${cur.active?'sv-pill-live':'sv-pill-off'}">${cur.active?'LIVE ON HOME':'CLOSED'}</span><span class="mut" style="font-size:12px">Created ${cur.createdAt?new Date(cur.createdAt).toLocaleString():'—'}</span></div>
+     <h3 style="margin:4px 0 2px">${esc(cur.title)}</h3>
+     ${cur.desc?`<p class="mut" style="margin:2px 0 0;font-size:13px">${esc(cur.desc)}</p>`:''}
+    </div>
+    <div class="row" style="gap:6px;flex-wrap:wrap">
+     <button class="btn" id="svToggle">${cur.active?'Close Survey':'Reopen Survey'}</button>
+     <button class="btn" id="svPdf">Export PDF</button>
+     <button class="btn" id="svCsv">Export CSV</button>
+     <button class="btn dng" id="svDel">Delete</button>
+    </div>
+   </div>
+   <div class="sv-stat-grid">
+    <div class="sv-stat"><span>Responses</span><b>${resps.length}</b></div>
+    <div class="sv-stat"><span>Response Rate</span><b>${rate}%</b></div>
+    <div class="sv-stat"><span>Questions</span><b>${qs.length}</b></div>
+    <div class="sv-stat"><span>${overallAvg?'Avg Rating':'Status'}</span><b>${overallAvg?overallAvg+' ★':(cur.active?'Live':'Closed')}</b></div>
+   </div>
+  </div>
+  ${qCardsHtml}
+  <details class="card" data-dkey="sv_indiv_${cur.id}" style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">Individual Student Responses (${resps.length})</summary>
+   <div style="overflow-x:auto;margin-top:10px">${resps.length?`<table class="tbl"><thead><tr><th>Student</th><th>Submitted</th>${qs.map((q,i)=>`<th>Q${i+1}: ${esc(q.text.slice(0,28))}</th>`).join('')}</tr></thead><tbody>${indivRows}</tbody></table>`:'<p class="mut">No responses submitted yet.</p>'}</div>
+  </details>`;
+ }
+
+ v.innerHTML=`
+  <div class="row" style="margin-bottom:12px;gap:8px;flex-wrap:wrap">
+   <h2 class="sp" style="margin:0">Surveys &amp; Analytics</h2>
+   <button class="btn pri" id="svNewBtn">${S.snew?'Hide Builder':'+ New Survey'}</button>
+  </div>
+  ${builderHtml}
+  ${list.length?`<div style="display:grid;grid-template-columns:minmax(220px,300px) minmax(0,1fr);gap:14px;align-items:start" class="sv-layout">
+   <div>
+    <div class="mut" style="font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px">All Surveys (${list.length})</div>
+    ${list.map(sv=>{const rc=(respBySurvey[sv.id]||[]).length;const p=totUsers?Math.round((rc/totUsers)*100):0;
+     return `<div class="sv-item ${cur&&cur.id===sv.id?'on':''}" data-sv="${esc(sv.id)}">
+      <div class="row" style="margin-bottom:4px"><span class="${sv.active?'sv-pill-live':'sv-pill-off'}">${sv.active?'LIVE':'CLOSED'}</span><span class="mut" style="font-size:11.5px;margin-left:auto">${rc} (${p}%)</span></div>
+      <div style="font-weight:700;font-size:14px;color:var(--ink)">${esc(sv.title)}</div>
+      <div class="mut" style="font-size:11.5px;margin-top:3px">${(sv.questions||[]).length} Qs · ${sv.createdAt?new Date(sv.createdAt).toLocaleDateString():''}</div>
+     </div>`}).join('')}
+   </div>
+   <div>${analyticsHtml}</div>
+  </div>`:`<div class="card"><p class="mut" style="margin:0">No surveys created yet. Click <b>+ New Survey</b> to push your first survey to every student's Home page.</p></div>`}`;
+
+ const lay=v.querySelector('.sv-layout');
+ if(lay&&window.innerWidth<780)lay.style.gridTemplateColumns='1fr';
+
+ $('#svNewBtn').onclick=()=>{if(S.snew)svCaptureDraft(v);S.snew=!S.snew;render()};
+ if($('#svCancel'))$('#svCancel').onclick=()=>{S.snew=false;render()};
+ if($('#svAddQ'))$('#svAddQ').onclick=()=>{svCaptureDraft(v);svDraft.qs.push({id:'q'+(svDraft.qs.length+1)+'_'+Date.now().toString(36).slice(-3),type:'mcq',text:'',options:'Option 1\nOption 2',required:true});render()};
+ v.querySelectorAll('.sv-qtype').forEach(sel=>sel.onchange=()=>{svCaptureDraft(v);render()});
+ v.querySelectorAll('.sv-qdel').forEach(btn=>btn.onclick=()=>{svCaptureDraft(v);svDraft.qs.splice(Number(btn.dataset.qi),1);render()});
+ if($('#svPub'))$('#svPub').onclick=async()=>{
+  svCaptureDraft(v);
+  const title=svDraft.title.trim();
+  if(!title){toast('Enter a survey title');return}
+  const qs=[];
+  for(let i=0;i<svDraft.qs.length;i++){
+   const q=svDraft.qs[i], txt=(q.text||'').trim();
+   if(!txt){toast('Enter text for Question '+(i+1));return}
+   const item={id:'q'+(i+1),type:q.type,text:txt,required:!!q.required};
+   if(q.type==='mcq'||q.type==='multi'){
+    const opts=(q.options||'').split('\n').map(x=>x.trim()).filter(Boolean);
+    if(opts.length<2){toast('Question '+(i+1)+' needs at least 2 options');return}
+    item.options=opts;
+   }
+   qs.push(item);
+  }
+  const btn=$('#svPub'); btn.disabled=true; btn.textContent='Publishing…';
+  try{
+   const ref=await db.collection('surveys').add({title,desc:svDraft.desc.trim(),questions:qs,active:true,createdAt:Date.now(),createdBy:(auth.currentUser&&auth.currentUser.email)||'admin'});
+   if(svDraft.push){
+    const pr=await sendPushToUids(Object.keys(S.users),'New Quick Survey: '+title,svDraft.desc.trim()||'Tap to share your feedback on JEE Tracker','/app.html');
+    toast(pr.sent?`Survey published & pushed to ${pr.sent} devices`:'Survey published live on Home page');
+   }else toast('Survey published live on Home page');
+   svResetDraft(); S.snew=false; S.sopen=ref.id; render();
+  }catch(e){btn.disabled=false;btn.textContent='Publish Survey to Home Page';toast('Publish failed: '+e.message)}
+ };
+ v.querySelectorAll('.sv-item').forEach(el=>el.onclick=()=>{S.sopen=el.dataset.sv;render()});
+ v.querySelectorAll('.sv-open-stu').forEach(a=>a.onclick=e=>{e.preventDefault();if(S.users[a.dataset.u]){S.open=a.dataset.u;render();scrollTo(0,0)}});
+ if(cur&&$('#svToggle'))$('#svToggle').onclick=async()=>{
+  await db.collection('surveys').doc(cur.id).update({active:!cur.active});
+  toast(cur.active?'Survey closed (hidden from Home)':'Survey reopened live on Home');
+ };
+ if(cur&&$('#svPdf'))$('#svPdf').onclick=()=>openPdfExportModal('survey',cur.id);
+ if(cur&&$('#svCsv'))$('#svCsv').onclick=()=>exportSurveyCsv(cur,(respBySurvey[cur.id]||[]));
+ if(cur&&$('#svDel'))$('#svDel').onclick=async()=>{
+  if(!confirm('Delete this survey and all its student responses permanently?'))return;
+  const rs=respBySurvey[cur.id]||[];
+  await Promise.all(rs.map(r=>db.collection('surveyResponses').doc(r.id).delete().catch(()=>{})));
+  await db.collection('surveys').doc(cur.id).delete();
+  S.sopen=null; toast('Survey deleted');
+ };
+}
+
 /* ===== Boot / auth ===== */
-let unsub=null,unsubReq=null,unsubPres=null,unsubRef=null,presTick=null;
+let unsub=null,unsubReq=null,unsubPres=null,unsubRef=null,unsubUsr=null,unsubSurv=null,unsubSResp=null,presTick=null;
 async function boot(){$('#login').hidden=true;$('#app').hidden=false;$('#v').innerHTML='<p class="mut">Loading…</p>';
  try{await load()}catch(e){$('#v').innerHTML='<div class="card">Could not load data: '+esc(e.message)+'. Check the Firestore rules for the admin email.</div>';return}
- unsub&&unsub();unsubReq&&unsubReq();unsubPres&&unsubPres();unsubRef&&unsubRef();clearInterval(presTick);
- unsub=db.collection('notices').onSnapshot(s=>{S.notices=s.docs.map(x=>({id:x.id,...x.data()}));nav();if(S.tab==='notices'&&!S.open&&!(document.activeElement&&document.activeElement.matches('input,select,textarea')))render()});
- unsubReq=db.collection('requests').onSnapshot(s=>{S.requests=s.docs.map(x=>({id:x.id,...x.data()}));nav();if(S.tab==='requests'&&!S.open&&!(document.activeElement&&document.activeElement.matches('input,select,textarea')))render()},()=>{});
+ unsub&&unsub();unsubReq&&unsubReq();unsubPres&&unsubPres();unsubRef&&unsubRef();unsubUsr&&unsubUsr();unsubSurv&&unsubSurv();unsubSResp&&unsubSResp();clearInterval(presTick);
+ syncAlertsBtn();
+ let initNot=false,initReq=false,initRef=false,initUsr=false,initSResp=false;
+ unsub=db.collection('notices').onSnapshot(s=>{
+  if(initNot){s.docChanges().forEach(ch=>{if(ch.type==='added'||ch.type==='modified'){const n=ch.doc.data();const last=(n.thread||[]).slice(-1)[0];if(!n.aRead&&last&&last.from!=='admin'){const d=S.users[n.uid];adminNotify('💬 Notice Reply from '+(d?nm(n.uid,d):'Student'),last.text||n.title||'New reply')}}})}
+  initNot=true;S.notices=s.docs.map(x=>({id:x.id,...x.data()}));nav();if(S.tab==='notices'&&!S.open&&!(document.activeElement&&document.activeElement.matches('input,select,textarea')))render()});
+ unsubReq=db.collection('requests').onSnapshot(s=>{
+  if(initReq){s.docChanges().forEach(ch=>{if(ch.type==='added'||ch.type==='modified'){const r=ch.doc.data();if(!r.aRead){const d=S.users[r.uid];adminNotify('📥 Student Request: '+(d?nm(r.uid,d):r.name||'Student'),r.title||'New request update')}}})}
+  initReq=true;S.requests=s.docs.map(x=>({id:x.id,...x.data()}));nav();if(S.tab==='requests'&&!S.open&&!(document.activeElement&&document.activeElement.matches('input,select,textarea')))render()},()=>{});
  unsubPres=db.collection('presence').onSnapshot(s=>{S.presence={};s.docs.forEach(x=>{S.presence[x.id]={uid:x.id,...x.data()}});patchLiveUi()},()=>{});
- unsubRef=db.collection('referrals').onSnapshot(s=>{S.referrals=s.docs.map(x=>({id:x.id,...x.data()}));nav();if(S.tab==='referrals'&&!S.open&&!(document.activeElement&&document.activeElement.matches('input,select,textarea')))render()},()=>{});
+ unsubRef=db.collection('referrals').onSnapshot(s=>{
+  if(initRef){s.docChanges().forEach(ch=>{if(ch.type==='added'){const r=ch.doc.data();if((r.status||'pending')==='pending'){const d=S.users[r.referrerUid];adminNotify('🏆 New Referral Pending',(d?nm(r.referrerUid,d):'A student')+' invited '+(r.referredName||'a friend'))}}})}
+  initRef=true;S.referrals=s.docs.map(x=>({id:x.id,...x.data()}));nav();if(S.tab==='referrals'&&!S.open&&!(document.activeElement&&document.activeElement.matches('input,select,textarea')))render()},()=>{});
+ unsubUsr=db.collection('users').onSnapshot(s=>{
+  if(initUsr){s.docChanges().forEach(ch=>{if(ch.type==='added'){const u=ch.doc.id,d=ch.doc.data();if(!S.users[u]){S.users[u]=d;adminNotify('🎉 New Student Joined!',nm(u,d)+(emOf(d)?' ('+emOf(d)+')':''))}}else if(ch.type==='modified'){S.users[ch.doc.id]=ch.doc.data()}})}
+  initUsr=true;},()=>{});
+ unsubSurv=db.collection('surveys').onSnapshot(s=>{
+  S.surveys=s.docs.map(x=>({id:x.id,...x.data()}));
+  if(S.tab==='surveys'&&!S.open&&!S.snew&&!(document.activeElement&&document.activeElement.matches('input,select,textarea')))render();
+ },()=>{});
+ unsubSResp=db.collection('surveyResponses').onSnapshot(s=>{
+  if(initSResp){s.docChanges().forEach(ch=>{if(ch.type==='added'){const r=ch.doc.data();const sv=S.surveys.find(x=>x.id===r.surveyId);adminNotify('📊 Survey Response: '+(r.name||'Student'),sv?sv.title:'New survey answer')}})}
+  initSResp=true;S.surveyResponses=s.docs.map(x=>({id:x.id,...x.data()}));
+  if(S.tab==='surveys'&&!S.open&&!S.snew&&!(document.activeElement&&document.activeElement.matches('input,select,textarea')))render();
+ },()=>{});
  clearInterval(presTick);presTick=setInterval(()=>{if(!document.hidden)patchLiveUi()},10000);
  render()}
-auth.onAuthStateChanged(u=>{if(u&&ADMINS.includes((u.email||'').toLowerCase()))boot();else{if(u){$('#le').textContent='This account is not an admin.';auth.signOut()}$('#login').hidden=false;$('#app').hidden=true;unsub&&unsub();unsubReq&&unsubReq();unsubPres&&unsubPres();unsubRef&&unsubRef();clearInterval(presTick)}});
+auth.onAuthStateChanged(u=>{if(u&&ADMINS.includes((u.email||'').toLowerCase()))boot();else{if(u){$('#le').textContent='This account is not an admin.';auth.signOut()}$('#login').hidden=false;$('#app').hidden=true;unsub&&unsub();unsubReq&&unsubReq();unsubPres&&unsubPres();unsubRef&&unsubRef();unsubUsr&&unsubUsr();unsubSurv&&unsubSurv();unsubSResp&&unsubSResp();clearInterval(presTick)}});
 $('#go').onclick=()=>auth.signInWithEmailAndPassword($('#em').value.trim(),$('#pw').value).catch(e=>$('#le').textContent='Sign-in failed: '+e.code);
 $('#pw').onkeydown=e=>{if(e.key==='Enter')$('#go').click()};$('#out').onclick=()=>auth.signOut();
+$('#admPdf').onclick=()=>openPdfExportModal(S.tab==='surveys'?'survey':S.tab==='groups'?'groups':S.tab==='board'?'leaderboard':S.tab==='referrals'?'referrals':S.tab==='reviews'?'reviews':S.tab==='requests'?'requests':S.tab==='overview'?'overview':'students',S.sopen||'');
+$('#admAlrt').onclick=toggleAdminAlerts;
 $('#rf').onclick=async()=>{toast('Refreshing…');try{await load();render();toast('Data refreshed')}catch(e){toast('Refresh failed: '+e.message)}};
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('admin-sw.js').catch(()=>{}))}
 let admDip=null;const isAdmIos=/iphone|ipad|ipod/i.test(navigator.userAgent);
