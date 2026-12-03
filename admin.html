@@ -128,10 +128,32 @@ details.card.sec>.sec-body{padding:14px 16px 16px}
 .pill-btn.on{background:var(--green-tint);color:var(--green);border-color:transparent}
 .bulk{background:var(--accent-tint);border:1px solid var(--accent);border-radius:18px;padding:10px 14px;margin-bottom:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 
-/* notices */
-.msg{padding:9px 12px;border-radius:16px;margin:6px 0;max-width:85%;background:var(--paper-2)}
-.msg.a{background:var(--accent-tint);margin-left:auto}.msg small{display:block;color:var(--ink-soft);font-size:11px}
-.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--red);margin-right:6px}
+/* notices inbox */
+.msg{padding:10px 13px;border-radius:16px 16px 16px 4px;margin:2px 0;max-width:82%;background:var(--card);border:1px solid var(--line);word-break:break-word}
+.msg.a{background:var(--accent-tint);border-color:transparent;border-radius:16px 16px 4px 16px;margin-left:auto}.msg small{display:block;color:var(--ink-soft);font-size:10.5px;margin-top:4px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red);margin-right:6px;flex:0 0 auto}
+.nbox{display:grid;grid-template-columns:340px 1fr;background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:var(--shadow);height:min(72vh,640px);min-height:460px}
+.nlist{border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0;background:var(--card)}
+.nlist-top{padding:10px 12px;border-bottom:1px solid var(--line)}
+.nlist-scr{flex:1;overflow-y:auto}
+.nrow{display:flex;gap:10px;align-items:flex-start;padding:11px 13px;border-bottom:1px solid var(--line);cursor:pointer;transition:background .12s}
+.nrow:hover{background:var(--paper-2)}.nrow.on{background:var(--accent-tint)}
+.nrow .nav{width:36px;height:36px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex:0 0 36px;margin-top:2px}
+.nrow .nb{flex:1;min-width:0}.nrow .ntop{display:flex;align-items:center;gap:6px}
+.nrow .nnm{font-weight:700;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+.nrow .ntm{font-size:11px;color:var(--ink-soft);white-space:nowrap}
+.nrow .ntit{font-size:12.5px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.nrow .npre{font-size:12px;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.nrow .nmeta{display:flex;gap:5px;align-items:center;margin-top:5px;flex-wrap:wrap}
+.nchip{font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--paper-2);color:var(--ink-soft)}
+.nchip.g{background:var(--green-tint);color:var(--green)}.nchip.a{background:var(--amber-tint);color:var(--amber)}.nchip.p{background:var(--accent-tint);color:var(--accent-ink)}
+.nchat{display:flex;flex-direction:column;min-height:0;background:var(--paper)}
+.nchat-hd{padding:12px 15px;background:var(--card);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+.nchat-bd{flex:1;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.nchat-ft{padding:10px 14px;background:var(--card);border-top:1px solid var(--line);display:flex;gap:8px;align-items:center}
+.nchat-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--ink-soft);padding:24px;text-align:center}
+.nback{display:none}
+@media (max-width:760px){.nbox{grid-template-columns:1fr;height:auto;min-height:66vh}.nlist{border-right:0;max-height:68vh}.nbox.chat-open .nlist{display:none}.nbox:not(.chat-open) .nchat{display:none}.nchat{min-height:66vh;max-height:74vh}.nback{display:inline-flex}}
 .on-pill{display:inline-flex;align-items:center;gap:6px;background:var(--green-tint);color:var(--green);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700;white-space:nowrap}
 .on-dot{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 0 rgba(34,197,94,.6);animation:onPulse 1.6s infinite;display:inline-block}
 @keyframes onPulse{70%{box-shadow:0 0 0 7px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
@@ -208,7 +230,7 @@ const ADMINS=['jeettracker@gmail.com'];
 firebase.initializeApp(CFG);const auth=firebase.auth(),db=firebase.firestore();
 
 const $=s=>document.querySelector(s),esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const S={users:{},lb:[],groups:[],notices:[],requests:[],reviews:[],presence:{},tab:'overview',open:null,q:'',sort:'week',flt:'all',nflt:'all',rflt:'all',sel:new Set(),openDets:{}};
+const S={users:{},lb:[],groups:[],notices:[],requests:[],reviews:[],presence:{},tab:'overview',open:null,q:'',sort:'week',flt:'all',nflt:'all',nview:'inbox',nq:'',nopen:null,rflt:'all',sel:new Set(),openDets:{}};
 const JEE_MAIN_ONLY=new Set(['Semiconductor Electronics','Magnetism & Matter']);
 const JEE_ADV_ONLY=new Set(['States of Matter','Hydrogen','s-Block Elements','Environmental Chemistry','Solid State','Surface Chemistry','General Principles of Isolation of Elements','Polymers','Chemistry in Everyday Life']);
 const JEE_DELETED_BOTH=new Set(['Mathematical Reasoning']);
@@ -744,21 +766,123 @@ function reviewsView(v){const revs=S.reviews.slice().sort((a,b)=>(b.updated||0)-
  v.querySelectorAll('[data-o]').forEach(a=>a.onclick=e=>{e.preventDefault();S.open=a.dataset.o;render();scrollTo(0,0)});
  v.querySelectorAll('[data-rvdel]').forEach(b=>b.onclick=async()=>{if(await sure('Delete this student’s review?')){await db.collection('reviews').doc(b.dataset.rvdel).delete();await load();render()}})}
 
-/* ===== Notices (what students see: a popup in their app, they can reply here) ===== */
-function notices(v){let ns=S.notices.slice().sort((a,b)=>(b.updated||0)-(a.updated||0));
- if(S.nflt==='unread')ns=ns.filter(n=>!n.aRead);else if(S.nflt==='unseen')ns=ns.filter(n=>!n.sRead);
- v.innerHTML=`<div class="card"><div class="row" style="margin-bottom:8px"><h3 class="sp" style="margin:0">Notices and replies<small>${S.notices.length} threads</small></h3><div class="seg">${[['all','All'],['unread','Unread replies'],['unseen','Not seen']].map(([k,l])=>`<button data-nf="${k}" class="${S.nflt===k?'on':''}">${l}</button>`).join('')}</div>${unread()?'<button class="s" id="markRead">Mark all read</button>':''}</div><p class="mut" style="margin:0">Send a notice from a student’s page, or to everyone from the Students tab. Students see it as a popup in their app and can reply here.</p></div>`+
- (ns.map(n=>{const d=S.users[n.uid];return `<div class="card"><div class="row"><div class="sp">${n.aRead?'':'<span class="dot"></span>'}<b>${esc(n.title)}</b> <span class="mut">to ${d?`<a href="#" data-o="${n.uid}" style="color:var(--accent-ink)">${esc(nm(n.uid,d))}</a>`:esc(n.uid.slice(0,8))}</span> <span class="badge ${n.sRead?'g':'a'}">${n.sRead?'seen':'not seen yet'}</span></div><button class="s d" data-n="${n.id}">Delete</button></div>
- ${(n.thread||[]).map(m=>`<div class="msg ${m.from==='admin'?'a':''}">${esc(m.text)}<small>${m.from==='admin'?'You':'Student'} · ${new Date(m.t).toLocaleString()}</small></div>`).join('')}
- <div class="row" style="margin-top:8px"><input data-i="${n.id}" placeholder="Write a reply" style="flex:1"><button class="s p" data-s="${n.id}">Send</button></div></div>`}).join('')||'<div class="card mut">No notices sent yet.</div>');
- v.querySelectorAll('[data-o]').forEach(a=>a.onclick=e=>{e.preventDefault();S.open=a.dataset.o;render();scrollTo(0,0)});
- v.querySelectorAll('[data-i]').forEach(inp=>inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();const btn=v.querySelector(`[data-s="${inp.dataset.i}"]`);if(btn)btn.click()}});
- v.querySelectorAll('[data-s]').forEach(b=>b.onclick=async()=>{const inp=v.querySelector(`[data-i="${b.dataset.s}"]`),i=inp.value.trim(),n=S.notices.find(x=>x.id===b.dataset.s);if(!i)return;
-  try{await db.collection('notices').doc(b.dataset.s).update({thread:firebase.firestore.FieldValue.arrayUnion({from:'admin',text:i,t:Date.now()}),updated:Date.now(),sRead:false,aRead:true});inp.value='';if(n&&n.uid)sendPushToUids([n.uid],`Reply: ${n.title||'Notice'}`,i);toast('Reply sent')}catch(e){toast('Failed: '+e.message)}});
- v.querySelectorAll('[data-n]').forEach(b=>b.onclick=async()=>{if(await sure('Delete this notice thread?'))db.collection('notices').doc(b.dataset.n).delete()});
- v.querySelectorAll('[data-nf]').forEach(b=>b.onclick=()=>{S.nflt=b.dataset.nf;notices(v)});
+/* ===== Notices (WhatsApp-style Inbox + Grouped Broadcasts) ===== */
+function shortTime(ms){if(!ms)return '';const diff=Date.now()-ms;if(diff<60000)return 'now';if(diff<3600000)return Math.floor(diff/60000)+'m';if(diff<86400000)return Math.floor(diff/3600000)+'h';const d=new Date(ms);return d.toLocaleDateString([],{month:'short',day:'numeric'})}
+async function openQuickNoticeModal(){
+ const opts=[{v:'__all__',l:`All students (${Object.keys(S.users).length})`},{v:'__inact__',l:'Inactive 3d+ students'},{v:'__br__',l:'Browser-only (not installed)'},...studentOpts()];
+ const r=await ask('Send Notice to…',[{l:'Recipient',o:opts}],'Next');
+ if(!r||!r[0])return;
+ let uids=[];
+ if(r[0]==='__all__')uids=Object.keys(S.users);
+ else if(r[0]==='__inact__')uids=Object.entries(S.users).filter(([u,d])=>{const s=sum(d);return s.idle===null||s.idle>=3}).map(([u])=>u);
+ else if(r[0]==='__br__')uids=Object.entries(S.users).filter(([u,d])=>{const a=appInst(d);return a.tracked&&!a.installed}).map(([u])=>u);
+ else uids=[r[0]];
+ sendNotice(uids);
+}
+function notices(v){
+ const allSorted=S.notices.slice().sort((a,b)=>(b.updated||b.created||0)-(a.updated||a.created||0));
+ const hasStudentReply=n=>(n.thread||[]).some(m=>m.from!=='admin');
+ const repliedCnt=allSorted.filter(hasStudentReply).length,unseenCnt=allSorted.filter(n=>!n.sRead).length,unrCnt=unread();
+ const topBar=`<div class="card" style="padding:12px 16px"><div class="row">
+  <h3 class="sp" style="margin:0">Notices<small>${allSorted.length} total · ${repliedCnt} replied · ${unseenCnt} unseen</small></h3>
+  <div class="seg"><button data-nv="inbox" class="${S.nview==='inbox'?'on':''}">Inbox</button><button data-nv="broadcasts" class="${S.nview==='broadcasts'?'on':''}">Broadcasts</button></div>
+  ${unrCnt?'<button class="s" id="markRead">Mark all read</button>':''}
+  <button class="s p" id="newNot">+ Send Notice</button>
+ </div></div>`;
+
+ if(S.nview==='broadcasts'){
+  const byTitle=new Map();
+  allSorted.forEach(n=>{const k=(n.title||'Notice from admin').trim();if(!byTitle.has(k))byTitle.set(k,[]);byTitle.get(k).push(n)});
+  const groups=[...byTitle.entries()].map(([title,items])=>({title,items,seen:items.filter(x=>x.sRead).length,replied:items.filter(hasStudentReply).length,unread:items.filter(x=>!x.aRead).length,latest:Math.max(...items.map(x=>x.updated||x.created||0)),firstMsg:(items[0].thread&&items[0].thread[0]&&items[0].thread[0].text)||''})).sort((a,b)=>b.latest-a.latest);
+  v.innerHTML=topBar+(groups.map((g,gi)=>{const sp=pct(g.seen,g.items.length);
+   return `<details class="card sec" data-dkey="nb-${gi}"><summary>
+    <div class="sp" style="min-width:0">${g.unread?'<span class="dot"></span>':''}<b>${esc(g.title)}</b><br><small style="font-weight:400">${esc(g.firstMsg.slice(0,95))}${g.firstMsg.length>95?'…':''}</small></div>
+    <span class="badge">${g.items.length} sent</span>
+    <span class="badge g">${g.seen}/${g.items.length} seen (${sp}%)</span>
+    ${g.replied?`<span class="badge a">💬 ${g.replied} replied</span>`:''}
+    <span class="mut" style="font-size:11px">${shortTime(g.latest)}</span>
+   </summary><div class="sec-body">
+    <div class="row" style="margin-bottom:10px"><div class="sp"><div class="bar"><i style="width:${sp}%;background:var(--green)"></i></div></div><button class="s d" data-bdel="${gi}">Delete all (${g.items.length})</button></div>
+    ${tbl(['Student','Status','Replies',''],g.items.map(n=>{const d=S.users[n.uid],stRep=(n.thread||[]).filter(m=>m.from!=='admin').length;
+     return `<tr><td>${n.aRead?'':'<span class="dot"></span>'}<b>${esc(d?nm(n.uid,d):n.uid.slice(0,8))}</b></td><td><span class="badge ${n.sRead?'g':'a'}">${n.sRead?'Seen':'Not seen'}</span></td><td>${stRep?`<span class="badge">${stRep} repl${stRep===1?'y':'ies'}</span>`:'<span class="mut">—</span>'}</td><td style="white-space:nowrap"><button class="s p" data-openchat="${n.id}">Open chat</button> <button class="s d" data-n="${n.id}">Delete</button></td></tr>`}))}
+   </div></details>`}).join('')||'<div class="card mut">No notices sent yet.</div>');
+  v.querySelectorAll('[data-nv]').forEach(b=>b.onclick=()=>{S.nview=b.dataset.nv;render()});
+  if($('#newNot'))$('#newNot').onclick=openQuickNoticeModal;
+  if($('#markRead'))$('#markRead').onclick=async()=>{for(const n of S.notices.filter(x=>!x.aRead))await db.collection('notices').doc(n.id).update({aRead:true}).catch(()=>{});toast('All marked read')};
+  v.querySelectorAll('[data-openchat]').forEach(b=>b.onclick=()=>{S.nview='inbox';S.nflt='all';S.nq='';S.nopen=b.dataset.openchat;render()});
+  v.querySelectorAll('[data-n]').forEach(b=>b.onclick=async()=>{if(await sure('Delete this notice thread?'))db.collection('notices').doc(b.dataset.n).delete()});
+  v.querySelectorAll('[data-bdel]').forEach(b=>b.onclick=async()=>{const grp=groups[+b.dataset.bdel];if(!grp)return;
+   if(!await sure(`Delete all ${grp.items.length} notices titled "${grp.title}"?`))return;
+   try{for(let i=0;i<grp.items.length;i+=200){const bt=db.batch();grp.items.slice(i,i+200).forEach(x=>bt.delete(db.collection('notices').doc(x.id)));await bt.commit()}toast('Broadcast deleted')}catch(e){toast('Failed: '+e.message)}});
+  return;
+ }
+
+ const nq=S.nq.trim().toLowerCase();
+ let ns=allSorted;
+ if(S.nflt==='unread')ns=ns.filter(n=>!n.aRead);
+ else if(S.nflt==='replied')ns=ns.filter(hasStudentReply);
+ else if(S.nflt==='unseen')ns=ns.filter(n=>!n.sRead);
+ if(nq)ns=ns.filter(n=>{const d=S.users[n.uid],sn=(d?nm(n.uid,d):n.uid||'').toLowerCase(),last=(n.thread||[]).map(m=>m.text||'').join(' ').toLowerCase();return sn.includes(nq)||(n.title||'').toLowerCase().includes(nq)||last.includes(nq)});
+
+ let cur=S.nopen?S.notices.find(x=>x.id===S.nopen):null;
+ if(!cur&&window.innerWidth>760&&ns.length){cur=ns[0];S.nopen=cur.id}
+ if(cur&&!cur.aRead)db.collection('notices').doc(cur.id).update({aRead:true}).catch(()=>{});
+
+ const curD=cur?S.users[cur.uid]:null,curNm=cur?(curD?nm(cur.uid,curD):cur.uid.slice(0,8)):'';
+ v.innerHTML=topBar+`<div class="nbox${cur?' chat-open':''}">
+  <div class="nlist">
+   <div class="nlist-top">
+    <input id="nq" placeholder="Search student, title or message…" value="${esc(S.nq)}" style="padding:8px 11px;font-size:13px;margin-bottom:8px">
+    <div class="seg" style="width:100%">${[['all','All'],['unread',`Unread${unrCnt?' ('+unrCnt+')':''}`],['replied','Replied'],['unseen','Unseen']].map(([k,l])=>`<button data-nf="${k}" class="${S.nflt===k?'on':''}" style="flex:1;padding:5px 6px;font-size:11.5px">${l}</button>`).join('')}</div>
+   </div>
+   <div class="nlist-scr">${ns.map(n=>{const d=S.users[n.uid],sn=d?nm(n.uid,d):n.uid.slice(0,8),th=n.thread||[],last=th[th.length-1],stRep=th.filter(m=>m.from!=='admin').length,isSel=cur&&cur.id===n.id;
+    return `<div class="nrow${isSel?' on':''}${!n.aRead?' unr':''}" data-sel="${n.id}">
+     <div class="nav">${esc(sn.trim().charAt(0).toUpperCase()||'S')}</div>
+     <div class="nb">
+      <div class="ntop">${n.aRead?'':'<span class="dot" style="margin-right:2px"></span>'}<span class="nnm">${esc(sn)}</span><span class="ntm">${shortTime(n.updated||n.created)}</span></div>
+      <div class="ntit">${esc(n.title||'Notice')}</div>
+      <div class="npre">${last?(last.from==='admin'?'You: ':'')+esc(last.text):'—'}</div>
+      <div class="nmeta"><span class="nchip ${n.sRead?'g':'a'}">${n.sRead?'Seen':'Unseen'}</span>${stRep?`<span class="nchip p">💬 ${stRep}</span>`:''}</div>
+     </div>
+    </div>`}).join('')||'<p class="mut" style="padding:20px;text-align:center;margin:0">No notices match.</p>'}</div>
+  </div>
+  <div class="nchat">${cur?`
+   <div class="nchat-hd">
+    <button class="s nback" id="nBack">←</button>
+    <div class="av" style="width:36px;height:36px;flex:0 0 36px;font-size:14px">${esc(curNm.trim().charAt(0).toUpperCase()||'S')}</div>
+    <div class="sp" style="min-width:0">
+     <div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${curD?`<a href="#" data-o="${cur.uid}" style="color:var(--accent-ink);font-weight:700">${esc(curNm)}</a>`:`<b>${esc(curNm)}</b>`} <span class="badge ${cur.sRead?'g':'a'}" style="font-size:11px;margin-left:4px">${cur.sRead?'Seen':'Not seen'}</span></div>
+     <div class="mut" style="font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(cur.title||'Notice')}</div>
+    </div>
+    <button class="s d" data-n="${cur.id}">Delete</button>
+   </div>
+   <div class="nchat-bd" id="nChatBd">
+    ${(cur.thread||[]).map(m=>`<div class="msg ${m.from==='admin'?'a':''}">${esc(m.text)}<small>${m.from==='admin'?'You':'Student'} · ${new Date(m.t).toLocaleString([],{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})}</small></div>`).join('')}
+   </div>
+   <div class="nchat-ft">
+    <input id="nReplyInp" placeholder="Write a reply to ${esc(curNm)}…" style="flex:1">
+    <button class="p s" id="nReplySend" style="padding:9px 16px">Send</button>
+   </div>`:`<div class="nchat-empty"><div style="font-size:34px;margin-bottom:8px">💬</div><b>Select a notice to read or reply</b><p style="margin:6px 0 0;font-size:12.5px">Switch to <b>Broadcasts</b> to view grouped announcements.</p></div>`}
+  </div>
+ </div>`;
+
+ const bd=$('#nChatBd');if(bd)bd.scrollTop=bd.scrollHeight;
+ v.querySelectorAll('[data-nv]').forEach(b=>b.onclick=()=>{S.nview=b.dataset.nv;render()});
+ if($('#newNot'))$('#newNot').onclick=openQuickNoticeModal;
  if($('#markRead'))$('#markRead').onclick=async()=>{for(const n of S.notices.filter(x=>!x.aRead))await db.collection('notices').doc(n.id).update({aRead:true}).catch(()=>{});toast('All marked read')};
- if(S.nflt!=='unread')ns.filter(n=>!n.aRead).forEach(n=>db.collection('notices').doc(n.id).update({aRead:true}).catch(()=>{}))}
+ if($('#nq'))$('#nq').oninput=e=>{S.nq=e.target.value;const p=e.target.selectionStart;notices(v);const el=$('#nq');if(el){el.focus();el.setSelectionRange(p,p)}};
+ v.querySelectorAll('[data-nf]').forEach(b=>b.onclick=()=>{S.nflt=b.dataset.nf;notices(v)});
+ v.querySelectorAll('[data-sel]').forEach(r=>r.onclick=()=>{S.nopen=r.dataset.sel;notices(v)});
+ if($('#nBack'))$('#nBack').onclick=()=>{S.nopen=null;notices(v)};
+ v.querySelectorAll('[data-o]').forEach(a=>a.onclick=e=>{e.preventDefault();S.open=a.dataset.o;render();scrollTo(0,0)});
+ v.querySelectorAll('[data-n]').forEach(b=>b.onclick=async()=>{if(await sure('Delete this notice thread?')){if(S.nopen===b.dataset.n)S.nopen=null;db.collection('notices').doc(b.dataset.n).delete()}});
+ if($('#nReplySend')&&cur){
+  const doSend=async()=>{const inp=$('#nReplyInp'),txt=inp.value.trim();if(!txt)return;
+   try{await db.collection('notices').doc(cur.id).update({thread:firebase.firestore.FieldValue.arrayUnion({from:'admin',text:txt,t:Date.now()}),updated:Date.now(),sRead:false,aRead:true});inp.value='';if(cur.uid)sendPushToUids([cur.uid],`Reply: ${cur.title||'Notice'}`,txt);toast('Reply sent')}catch(e){toast('Failed: '+e.message)}};
+  $('#nReplySend').onclick=doSend;
+  $('#nReplyInp').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();doSend()}};
+ }
+}
 
 /* ===== Look (theme + accent, same options as the student app) ===== */
 $('#lk').onclick=()=>{const f=$('#mf');
