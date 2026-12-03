@@ -27,7 +27,7 @@
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-html,body{margin:0}
+html,body{margin:0;max-width:100%;overflow-x:clip}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{font:14px/1.45 'Inter',system-ui,sans-serif;background:var(--paper);color:var(--ink);-webkit-font-smoothing:antialiased;letter-spacing:-.003em;padding-bottom:env(safe-area-inset-bottom,0px)}
 :root[data-oled="1"] body{background:#000}
@@ -54,7 +54,7 @@ select{width:auto}
 
 /* header: same hero strip as the student app */
 header{position:sticky;top:0;z-index:40;background:var(--hero);color:#fff;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 12px}
-.hrow{max-width:1040px;margin:0 auto;display:flex;align-items:center;gap:8px}
+.hrow{max-width:1040px;margin:0 auto;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 header h1{font-size:22px;font-weight:400;white-space:nowrap;color:#fff}header h1 b{font-weight:700}
 header h1 em{font-style:normal;font-size:11px;font-weight:700;background:rgba(255,255,255,.16);color:var(--hero-acc);border-radius:999px;padding:3px 10px;margin-left:8px;vertical-align:middle}
 header .ib{background:rgba(255,255,255,.12);border:0;color:#fff;padding:8px 14px;font-size:13px}
@@ -66,7 +66,7 @@ nav i{font-style:normal;background:var(--red);color:#fff;border-radius:9px;paddi
 main{max-width:1040px;width:100%;margin:0 auto;padding:14px 14px 40px;overflow-x:clip}
 
 /* cards, tiles */
-.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;margin-bottom:14px;box-shadow:var(--shadow)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;margin-bottom:14px;box-shadow:var(--shadow);max-width:100%;overflow-wrap:anywhere}
 :root[data-oled="1"] .card{border-color:#1d1d1d}
 .card h3{font-size:17px;font-weight:700;margin:0 0 12px}
 .card h3 small{font-size:12px;font-weight:500;color:var(--ink-soft);margin-left:6px}
@@ -129,7 +129,7 @@ details.card.sec>.sec-body{padding:14px 16px 16px}
 .bulk{background:var(--accent-tint);border:1px solid var(--accent);border-radius:18px;padding:10px 14px;margin-bottom:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 
 /* notices inbox */
-.msg{padding:10px 13px;border-radius:16px 16px 16px 4px;margin:2px 0;max-width:85%;background:var(--card);border:1px solid var(--line);overflow-wrap:anywhere;word-break:break-word}
+.msg{padding:10px 13px;border-radius:16px 16px 16px 4px;margin:2px 0;max-width:86%;background:var(--card);border:1px solid var(--line);white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;box-sizing:border-box}
 .msg.a{background:var(--accent-tint);border-color:transparent;border-radius:16px 16px 4px 16px;margin-left:auto}.msg small{display:block;color:var(--ink-soft);font-size:10.5px;margin-top:4px}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red);margin-right:6px;flex:0 0 auto}
 .nbox{display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr);width:100%;max-width:100%;background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:var(--shadow);height:min(72vh,640px);min-height:460px}
@@ -156,7 +156,9 @@ details.card.sec>.sec-body{padding:14px 16px 16px}
 .nchat-ft input{flex:1;min-width:0;width:auto}
 .nchat-ft button{flex:0 0 auto}
 .nchat-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--ink-soft);padding:24px;text-align:center}
-.nback{display:none;flex:0 0 auto}
+.nback{display:none;flex:0 0 auto;padding:6px 10px}
+.bitem{display:flex;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line);flex-wrap:wrap;min-width:0;max-width:100%}
+.bitem:first-child{border-top:0}.bitem-info{flex:1 1 150px;min-width:0;overflow-wrap:anywhere}.bitem-acts{display:flex;gap:6px;flex:0 0 auto;align-items:center}
 @media (max-width:760px){.nbox{grid-template-columns:minmax(0,1fr);height:auto;min-height:66vh}.nlist{border-right:0;max-height:70vh}.nbox.chat-open .nlist{display:none}.nbox:not(.chat-open) .nchat{display:none}.nchat{min-height:66vh;max-height:74vh}.nback{display:inline-flex}}
 .on-pill{display:inline-flex;align-items:center;gap:6px;background:var(--green-tint);color:var(--green);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700;white-space:nowrap}
 .on-dot{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 0 rgba(34,197,94,.6);animation:onPulse 1.6s infinite;display:inline-block}
@@ -171,7 +173,7 @@ details.card.sec>.sec-body{padding:14px 16px 16px}
 .sw button{width:36px;height:36px;border-radius:50%;padding:0;border:3px solid transparent}.sw button.on{border-color:var(--ink)}
 #toast{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 18px;border-radius:999px;display:none;z-index:70;font-weight:600}
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
-@media (max-width:520px){header h1{font-size:19px}.hero h2{font-size:19px}}
+@media (max-width:520px){header{padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px}header h1{font-size:18px}header h1 em{padding:2px 7px;margin-left:5px}header .ib{padding:6px 10px;font-size:12px}.hero h2{font-size:19px}.card{padding:13px;border-radius:18px}.nchat-av{display:none!important}}
 </style></head><body>
 
 <div id="login"><div class="box"><div class="logo">J</div><h1>JEE <b>Tracker</b></h1><p>Admin sign in</p>
@@ -787,28 +789,26 @@ function notices(v){
  const allSorted=S.notices.slice().sort((a,b)=>(b.updated||b.created||0)-(a.updated||a.created||0));
  const hasStudentReply=n=>(n.thread||[]).some(m=>m.from!=='admin');
  const repliedCnt=allSorted.filter(hasStudentReply).length,unseenCnt=allSorted.filter(n=>!n.sRead).length,unrCnt=unread();
- const topBar=`<div class="card" style="padding:12px 16px"><div class="row">
-  <h3 class="sp" style="margin:0">Notices<small>${allSorted.length} total · ${repliedCnt} replied · ${unseenCnt} unseen</small></h3>
-  <div class="seg"><button data-nv="inbox" class="${S.nview==='inbox'?'on':''}">Inbox</button><button data-nv="broadcasts" class="${S.nview==='broadcasts'?'on':''}">Broadcasts</button></div>
-  ${unrCnt?'<button class="s" id="markRead">Mark all read</button>':''}
-  <button class="s p" id="newNot">+ Send Notice</button>
- </div></div>`;
+ const topBar=`<div class="card" style="padding:12px 14px">
+  <div class="row" style="margin-bottom:8px"><h3 class="sp" style="margin:0">Notices</h3><button class="s p" id="newNot">+ Send Notice</button></div>
+  <div class="row"><div class="seg"><button data-nv="inbox" class="${S.nview==='inbox'?'on':''}">Inbox</button><button data-nv="broadcasts" class="${S.nview==='broadcasts'?'on':''}">Broadcasts</button></div>${unrCnt?'<button class="s" id="markRead">Mark all read</button>':''}<span class="mut" style="font-size:12px;margin-left:auto">${allSorted.length} total · ${repliedCnt} replied · ${unseenCnt} unseen</span></div>
+ </div>`;
 
  if(S.nview==='broadcasts'){
   const byTitle=new Map();
   allSorted.forEach(n=>{const k=(n.title||'Notice from admin').trim();if(!byTitle.has(k))byTitle.set(k,[]);byTitle.get(k).push(n)});
   const groups=[...byTitle.entries()].map(([title,items])=>({title,items,seen:items.filter(x=>x.sRead).length,replied:items.filter(hasStudentReply).length,unread:items.filter(x=>!x.aRead).length,latest:Math.max(...items.map(x=>x.updated||x.created||0)),firstMsg:(items[0].thread&&items[0].thread[0]&&items[0].thread[0].text)||''})).sort((a,b)=>b.latest-a.latest);
   v.innerHTML=topBar+(groups.map((g,gi)=>{const sp=pct(g.seen,g.items.length);
-   return `<details class="card sec" data-dkey="nb-${gi}"><summary>
-    <div class="sp" style="min-width:0;overflow-wrap:anywhere">${g.unread?'<span class="dot"></span>':''}<b>${esc(g.title)}</b><br><small style="font-weight:400;display:block;white-space:normal">${esc(g.firstMsg.slice(0,95))}${g.firstMsg.length>95?'…':''}</small></div>
-    <span class="badge">${g.items.length} sent</span>
-    <span class="badge g">${g.seen}/${g.items.length} seen (${sp}%)</span>
-    ${g.replied?`<span class="badge a">💬 ${g.replied} replied</span>`:''}
-    <span class="mut" style="font-size:11px">${shortTime(g.latest)}</span>
+   return `<details class="card sec" data-dkey="nb-${gi}"><summary style="align-items:flex-start">
+    <div style="flex:1;min-width:0;overflow-wrap:anywhere">
+     <div style="display:flex;align-items:center;gap:6px"><span style="flex:1;min-width:0">${g.unread?'<span class="dot"></span>':''}<b>${esc(g.title)}</b></span><span class="mut" style="font-size:11px;flex:0 0 auto">${shortTime(g.latest)}</span></div>
+     <small style="font-weight:400;display:block;white-space:normal;margin:3px 0 6px">${esc(g.firstMsg.slice(0,95))}${g.firstMsg.length>95?'…':''}</small>
+     <div class="row" style="gap:5px"><span class="badge">${g.items.length} sent</span><span class="badge g">${g.seen}/${g.items.length} seen (${sp}%)</span>${g.replied?`<span class="badge a">💬 ${g.replied} replied</span>`:''}</div>
+    </div>
    </summary><div class="sec-body">
     <div class="row" style="margin-bottom:10px"><div class="sp"><div class="bar"><i style="width:${sp}%;background:var(--green)"></i></div></div><button class="s d" data-bdel="${gi}">Delete all (${g.items.length})</button></div>
-    ${tbl(['Student','Status','Replies',''],g.items.map(n=>{const d=S.users[n.uid],stRep=(n.thread||[]).filter(m=>m.from!=='admin').length;
-     return `<tr><td>${n.aRead?'':'<span class="dot"></span>'}<b>${esc(d?nm(n.uid,d):n.uid.slice(0,8))}</b></td><td><span class="badge ${n.sRead?'g':'a'}">${n.sRead?'Seen':'Not seen'}</span></td><td>${stRep?`<span class="badge">${stRep} repl${stRep===1?'y':'ies'}</span>`:'<span class="mut">—</span>'}</td><td style="white-space:nowrap"><button class="s p" data-openchat="${n.id}">Open chat</button> <button class="s d" data-n="${n.id}">Delete</button></td></tr>`}))}
+    <div>${g.items.map(n=>{const d=S.users[n.uid],stRep=(n.thread||[]).filter(m=>m.from!=='admin').length;
+     return `<div class="bitem"><div class="bitem-info">${n.aRead?'':'<span class="dot"></span>'}<b>${esc(d?nm(n.uid,d):n.uid.slice(0,8))}</b> <span class="nchip ${n.sRead?'g':'a'}" style="margin-left:4px">${n.sRead?'Seen':'Not seen'}</span>${stRep?` <span class="nchip p">💬 ${stRep}</span>`:''}</div><div class="bitem-acts"><button class="s p" data-openchat="${n.id}">Chat</button><button class="s d" data-n="${n.id}">Delete</button></div></div>`}).join('')}</div>
    </div></details>`}).join('')||'<div class="card mut">No notices sent yet.</div>');
   v.querySelectorAll('[data-nv]').forEach(b=>b.onclick=()=>{S.nview=b.dataset.nv;render()});
   if($('#newNot'))$('#newNot').onclick=openQuickNoticeModal;
@@ -853,12 +853,12 @@ function notices(v){
   <div class="nchat">${cur?`
    <div class="nchat-hd">
     <button class="s nback" id="nBack">←</button>
-    <div class="av" style="width:36px;height:36px;flex:0 0 36px;font-size:14px">${esc(curNm.trim().charAt(0).toUpperCase()||'S')}</div>
-    <div class="sp" style="min-width:0">
-     <div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${curD?`<a href="#" data-o="${cur.uid}" style="color:var(--accent-ink);font-weight:700">${esc(curNm)}</a>`:`<b>${esc(curNm)}</b>`} <span class="badge ${cur.sRead?'g':'a'}" style="font-size:11px;margin-left:4px">${cur.sRead?'Seen':'Not seen'}</span></div>
-     <div class="mut" style="font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(cur.title||'Notice')}</div>
+    <div class="av nchat-av" style="width:34px;height:34px;flex:0 0 34px;font-size:13px">${esc(curNm.trim().charAt(0).toUpperCase()||'S')}</div>
+    <div class="sp" style="min-width:0;overflow:hidden">
+     <div style="display:flex;align-items:center;gap:6px;min-width:0"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0">${curD?`<a href="#" data-o="${cur.uid}" style="color:var(--accent-ink);font-weight:700">${esc(curNm)}</a>`:`<b>${esc(curNm)}</b>`}</span><span class="nchip ${cur.sRead?'g':'a'}" style="flex:0 0 auto">${cur.sRead?'Seen':'Unseen'}</span></div>
+     <div class="mut" style="font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(cur.title||'Notice')}</div>
     </div>
-    <button class="s d" data-n="${cur.id}">Delete</button>
+    <button class="s d" data-n="${cur.id}" style="flex:0 0 auto;padding:6px 10px">Delete</button>
    </div>
    <div class="nchat-bd" id="nChatBd">
     ${(cur.thread||[]).map(m=>`<div class="msg ${m.from==='admin'?'a':''}">${esc(m.text)}<small>${m.from==='admin'?'You':'Student'} · ${new Date(m.t).toLocaleString([],{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})}</small></div>`).join('')}
