@@ -66,7 +66,10 @@ nav i{font-style:normal;background:var(--red);color:#fff;border-radius:9px;paddi
 main{max-width:1040px;width:100%;margin:0 auto;padding:14px 14px 40px;overflow-x:clip}
 
 /* cards, tiles */
-.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;margin-bottom:14px;box-shadow:var(--shadow);max-width:100%;overflow-wrap:anywhere}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;margin-bottom:14px;box-shadow:var(--shadow);max-width:100%;overflow-wrap:break-word;word-break:normal}
+.row>h3.sp{flex:1 1 200px;min-width:160px;word-break:normal;overflow-wrap:break-word}
+.row>.sp{min-width:120px;word-break:normal;overflow-wrap:break-word}
+.nchat-hd>.sp,.st .top>.sp,.hero .row>.sp{min-width:0}
 :root[data-oled="1"] .card{border-color:#1d1d1d}
 .card h3{font-size:17px;font-weight:700;margin:0 0 12px}
 .card h3 small{font-size:12px;font-weight:500;color:var(--ink-soft);margin-left:6px}
@@ -238,7 +241,7 @@ const ADMINS=['jeettracker@gmail.com'];
 firebase.initializeApp(CFG);const auth=firebase.auth(),db=firebase.firestore();
 
 const $=s=>document.querySelector(s),esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const S={users:{},lb:[],groups:[],notices:[],requests:[],reviews:[],presence:{},tab:'overview',open:null,q:'',sort:'week',flt:'all',nflt:'all',nview:'inbox',nq:'',nopen:null,rflt:'all',rq:'',ropen:null,sel:new Set(),openDets:{}};
+const S={users:{},lb:[],groups:[],notices:[],requests:[],reviews:[],referrals:[],refBoard:[],presence:{},tab:'overview',open:null,q:'',sort:'week',flt:'all',nflt:'all',nview:'inbox',nq:'',nopen:null,rflt:'all',rq:'',ropen:null,refflt:'pending',sel:new Set(),openDets:{}};
 const JEE_MAIN_ONLY=new Set(['Semiconductor Electronics','Magnetism & Matter']);
 const JEE_ADV_ONLY=new Set(['States of Matter','Hydrogen','s-Block Elements','Environmental Chemistry','Solid State','Surface Chemistry','General Principles of Isolation of Elements','Polymers','Chemistry in Everyday Life']);
 const JEE_DELETED_BOTH=new Set(['Mathematical Reasoning']);
@@ -287,6 +290,7 @@ const del=(uid,coll,id)=>mutate(uid,d=>{const now=Date.now();d.deleted=d.deleted
  d[coll]=(d[coll]||[]).filter(x=>x.id!==id);d.deleted[coll+':'+id]=now});
 const add=(uid,coll,o)=>mutate(uid,d=>{(d[coll]=d[coll]||[]).push(Object.assign({id:'a'+rid(),_u:Date.now()},o))});
 const nm=(u,d)=>(d.settings&&d.settings.studentName)||'Student '+u.slice(0,5);
+const emOf=d=>(d&&d.settings&&d.settings.accountEmail)||'';
 function setSet(d,k,v){d.settings=d.settings||{};d.settingsU=d.settingsU||{};d.settings[k]=v;d.settingsU[k]=Date.now()}
 function lbTimerMins(d){const w=weekStart(),t=ymd(new Date()),per={};(d.studySessions||[]).forEach(x=>{if(x.src==='timer'&&x.date>=w&&x.date<=t)per[x.date]=(per[x.date]||0)+(+x.minutes||0)});return Math.max(0,Math.min(6720,Math.round(Object.values(per).reduce((a,m)=>a+Math.min(960,m),0))))}
 function studentOpts(filterFn){return Object.entries(S.users).filter(([u,d])=>!filterFn||filterFn(u,d)).map(([u,d])=>({v:u,l:`${nm(u,d)} (${u.slice(0,6)})`})).sort((a,b)=>a.l.localeCompare(b.l))}
@@ -314,9 +318,9 @@ async function removeUserFromGroup(uid,gid){await db.collection('groups').doc(gi
  await syncGroupTotals(gid)}
 function appInst(d){const a=d&&d.settings&&d.settings.appInstall;if(!a||typeof a!=='object')return{tracked:false,installed:false,mode:'Unknown',device:'Unknown',installedAt:null,lastOpened:null};
  return{tracked:true,installed:!!a.installed,mode:a.mode||'Browser',device:a.device||'Unknown',installedAt:a.installedAt||null,lastOpened:a.lastOpened||null}}
-function exportStudentsCsv(){const rows=[['UID','Name','Target Exam','Today (min)','Week (min)','Total (min)','Streak (days)','Best Streak','Syllabus Done','Total Chapters','Tests','On Leaderboard','Group','App Installed','Device','Mode','Last Active']];
+function exportStudentsCsv(){const rows=[['UID','Name','Email / Username','Target Exam','Today (min)','Week (min)','Total (min)','Streak (days)','Best Streak','Syllabus Done','Total Chapters','Tests','On Leaderboard','Group','App Installed','Device','Mode','Last Active']];
  Object.entries(S.users).forEach(([u,d])=>{const s=sum(d),chs=activeChapters(d),dn=chs.filter(c=>c.status==='Completed'||c.status==='Revised').length,se=d.settings||{},ai=appInst(d);
-  rows.push([u,nm(u,d),se.targetExam||'',Math.round(s.td),Math.round(s.wk),Math.round(s.tot),s.st,s.best,dn,chs.length,(d.tests||[]).length,se.lbOn?'Yes':'No',(se.grp&&se.grp.name)||'',ai.tracked?(ai.installed?'Yes':'No'):'Unknown',ai.device,ai.mode,s.last||''])});
+  rows.push([u,nm(u,d),emOf(d),se.targetExam||'',Math.round(s.td),Math.round(s.wk),Math.round(s.tot),s.st,s.best,dn,chs.length,(d.tests||[]).length,se.lbOn?'Yes':'No',(se.grp&&se.grp.name)||'',ai.tracked?(ai.installed?'Yes':'No'):'Unknown',ai.device,ai.mode,s.last||''])});
  const csv=rows.map(r=>r.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(',')).join('\n');
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='jee-students-'+ymd(new Date())+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
 function exportStudentJson(uid){const d=S.users[uid];if(!d)return;const a=document.createElement('a');
@@ -383,8 +387,8 @@ function tbl(h,rows){return `<div class="tw"><table><tr>${h.map(x=>`<th>${x}</th
 function bars(vals,labels,target){const mx=Math.max(...vals,target||0,1);
  return `<div class="chart">${target?`<div class="tl" style="bottom:${target/mx*100}%"></div>`:''}${vals.map(v=>`<div class="b" title="${dur(v)}"><i class="${v?'':'z'}" style="height:${v/mx*100}%"></i></div>`).join('')}</div><div class="xl">${labels.map(l=>`<span>${l}</span>`).join('')}</div>`}
 
-async function load(){const[u,l,g,rv]=await Promise.all([db.collection('users').limit(2000).get(),db.collection('leaderboard').limit(2000).get(),db.collection('groups').limit(500).get(),db.collection('reviews').limit(2000).get().catch(()=>({docs:[]}))]);
- S.users={};u.forEach(x=>S.users[x.id]=x.data());S.lb=l.docs.map(x=>({id:x.id,...x.data()}));S.groups=g.docs.map(x=>({id:x.id,...x.data()}));S.reviews=rv.docs.map(x=>({id:x.id,...x.data()}))}
+async function load(){const[u,l,g,rv,rf,rb]=await Promise.all([db.collection('users').limit(2000).get(),db.collection('leaderboard').limit(2000).get(),db.collection('groups').limit(500).get(),db.collection('reviews').limit(2000).get().catch(()=>({docs:[]})),db.collection('referrals').limit(2000).get().catch(()=>({docs:[]})),db.collection('referralBoard').limit(2000).get().catch(()=>({docs:[]}))]);
+ S.users={};u.forEach(x=>S.users[x.id]=x.data());S.lb=l.docs.map(x=>({id:x.id,...x.data()}));S.groups=g.docs.map(x=>({id:x.id,...x.data()}));S.reviews=rv.docs.map(x=>({id:x.id,...x.data()}));S.referrals=rf.docs.map(x=>({id:x.id,...x.data()}));S.refBoard=rb.docs.map(x=>({id:x.id,...x.data()}))}
 const REVIEW_FEATURES=[['home','Home & Dashboard'],['chapters','Chapters & Syllabus'],['timetable','Timetable & Planner'],['timer','Study Timer'],['practice','Practice Tracker'],['tests','Mock Tests'],['revision','Spaced Revision'],['board','Leaderboard & Groups'],['design','Design & Speed']];
 const isCurWeekLb=x=>{const w=weekStart(),ws=new Date(w+'T00:00:00').getTime();return x.week===w||(!x.week&&Number(x.updated)>=ws)};
 const isStudyingNow=u=>{const p=S.presence[u];if(p&&p.studying&&(Date.now()-Number(p.lastPing||0))<120000)return true;const lb=S.lb.find(x=>x.id===u);return !!(lb&&(Number(lb.live)||0)>Date.now()-240000)};
@@ -397,15 +401,16 @@ const browsingOnlineList=()=>Object.values(S.presence).filter(p=>p&&p.online===t
 const agoTxt=ms=>{const s=Math.max(0,Math.round((Date.now()-ms)/1000));return s<15?'just now':s<60?s+'s ago':Math.floor(s/60)+'m ago'};
 const unread=()=>S.notices.filter(n=>!n.aRead).length;
 const unreadReq=()=>S.requests.filter(r=>!r.aRead).length;
+const pendingRefCnt=()=>S.referrals.filter(r=>(r.status||'pending')==='pending').length;
 const curViewKey=()=>S.open?'student:'+S.open:S.tab;
 function saveOpenDets(){const v=$('#v');if(!v||!v.dataset.vk)return;const set=new Set();v.querySelectorAll('details[data-dkey]').forEach(el=>{if(el.open)set.add(el.dataset.dkey)});S.openDets[v.dataset.vk]=set}
 function restoreOpenDets(v,vk){v.dataset.vk=vk;const set=S.openDets[vk];if(set){v.querySelectorAll('details[data-dkey]').forEach(el=>{if(set.has(el.dataset.dkey))el.open=true})}
  v.querySelectorAll('details[data-dkey]').forEach(el=>{el.addEventListener('toggle',()=>{const s=S.openDets[vk]||(S.openDets[vk]=new Set());if(el.open)s.add(el.dataset.dkey);else s.delete(el.dataset.dkey);const eb=$('#expAll');if(eb){const secs=[...v.querySelectorAll('details.card.sec')];eb.textContent=secs.length&&secs.every(x=>x.open)?'Collapse all':'Expand all'}})});
  const eb=$('#expAll');if(eb){const secs=[...v.querySelectorAll('details.card.sec')];eb.textContent=secs.length&&secs.every(x=>x.open)?'Collapse all':'Expand all'}}
-function nav(){const t=[['overview','Overview'],['students','Students'],['groups','Groups'],['board','Leaderboard'],['requests','Requests'],['reviews','Reviews'],['notices','Notices']];
- $('#nav').innerHTML=t.map(([k,l])=>`<button data-k="${k}" class="${S.tab===k&&!S.open?'on':''}">${l}${k==='notices'&&unread()?`<i>${unread()}</i>`:k==='requests'&&unreadReq()?`<i>${unreadReq()}</i>`:''}</button>`).join('')}
+function nav(){const t=[['overview','Overview'],['students','Students'],['groups','Groups'],['board','Leaderboard'],['referrals','Referrals'],['requests','Requests'],['reviews','Reviews'],['notices','Notices']];
+ $('#nav').innerHTML=t.map(([k,l])=>`<button data-k="${k}" class="${S.tab===k&&!S.open?'on':''}">${l}${k==='notices'&&unread()?`<i>${unread()}</i>`:k==='requests'&&unreadReq()?`<i>${unreadReq()}</i>`:k==='referrals'&&pendingRefCnt()?`<i>${pendingRefCnt()}</i>`:''}</button>`).join('')}
 $('#nav').onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(k){saveOpenDets();S.tab=k;S.open=null;render();scrollTo(0,0)}};
-function render(){saveOpenDets();nav();const v=$('#v'),vk=curViewKey();if(S.open){student(v);restoreOpenDets(v,vk);return}({overview:overview,students:students,groups:groups,board:board,requests:requestsView,reviews:reviewsView,notices:notices})[S.tab](v);restoreOpenDets(v,vk)}
+function render(){saveOpenDets();nav();const v=$('#v'),vk=curViewKey();if(S.open){student(v);restoreOpenDets(v,vk);return}({overview:overview,students:students,groups:groups,board:board,referrals:referralsView,requests:requestsView,reviews:reviewsView,notices:notices})[S.tab](v);restoreOpenDets(v,vk)}
 
 function ovLiveHtml(){const on=browsingOnlineList(),st=studyingList();
  return `<div class="card">
@@ -500,7 +505,7 @@ function students(v){const q=S.q.toLowerCase(),all=Object.entries(S.users).map((
  const act=all.filter(r=>r.s.idle===0).length,inact=all.filter(r=>r.s.idle===null||r.s.idle>=3).length;
  const wk=all.reduce((a,r)=>a+r.s.wk,0),avgSt=all.length?Math.round(all.reduce((a,r)=>a+r.s.st,0)/all.length*10)/10:0;
  const keyf={week:r=>-r.s.wk,today:r=>-r.s.td,total:r=>-r.s.tot,streak:r=>-r.s.st,recent:r=>r.s.idle===null?9999:r.s.idle,name:r=>r.n.toLowerCase()}[S.sort];
- let rows=all.filter(r=>!q||r.n.toLowerCase().includes(q)||r.u.toLowerCase().includes(q)||(r.d.settings?.grp?.name||'').toLowerCase().includes(q));
+ let rows=all.filter(r=>!q||r.n.toLowerCase().includes(q)||r.u.toLowerCase().includes(q)||emOf(r.d).toLowerCase().includes(q)||(r.d.settings?.grp?.name||'').toLowerCase().includes(q));
  if(S.flt==='studying')rows=rows.filter(r=>isStudyingNow(r.u));
  else if(S.flt==='online')rows=rows.filter(r=>isOnlineNow(r.u)&&!isStudyingNow(r.u));
  else if(S.flt==='active')rows=rows.filter(r=>r.s.idle===0);
@@ -515,12 +520,12 @@ function students(v){const q=S.q.toLowerCase(),all=Object.entries(S.users).map((
  const maxw=Math.max(...rows.flatMap(r=>r.s.d7),1);
  const selCount=[...S.sel].filter(u=>S.users[u]).length;
  v.innerHTML=`<div class="hero"><h2>${all.length} students</h2><p>Live from your students’ apps. Tap a student for the full picture or tick boxes for bulk actions.</p><div class="chips"><span>${act} active today</span><span>${inact} inactive 3d+</span><span>${dur(wk)} this week</span><span>Avg streak ${avgSt}d</span></div></div>
- <div class="card"><div class="row"><div class="sp" style="min-width:180px"><input id="q" placeholder="Search name, ID, or group" value="${esc(S.q)}"></div>
+ <div class="card"><div class="row"><div class="sp" style="min-width:180px"><input id="q" placeholder="Search name, email, ID, or group" value="${esc(S.q)}"></div>
  <select id="so">${[['week','Sort: this week'],['today','Sort: today'],['total','Sort: total'],['streak','Sort: streak'],['recent','Sort: last active'],['name','Sort: name']].map(([k,l])=>`<option value="${k}"${S.sort===k?' selected':''}>${l}</option>`).join('')}</select></div>
  <div class="row" style="margin-top:10px"><div class="seg" id="fl">${[['all','All'],['studying','Studying now'],['online','Online now'],['active','Active today'],['inactive','Inactive'],['inst','Installed'],['noinst','Browser only'],['nosync','Not synced'],['lb','Leaderboard'],['grp','In group'],['nogrp','No group']].map(([k,l])=>`<button data-f="${k}" class="${S.flt===k?'on':''}">${l}</button>`).join('')}</div><span class="sp"></span>
  <button class="s" id="selAll">${rows.length&&rows.every(r=>S.sel.has(r.u))?'Unselect shown':'Select shown'}</button><button class="s" id="cmpBtn">Compare</button><button class="s" id="ex">Export CSV</button><button class="s" id="bi">Notice inactive</button><button class="s p" id="bc">Notice all</button></div></div>
  ${selCount?`<div class="bulk"><b>${selCount} selected</b><span class="sp"></span><button class="s p" id="bkNotice">Send notice</button><button class="s" id="bkLb">Force-add to leaderboard</button><button class="s" id="bkGrp">Add to group</button><button class="s" id="bkClr">Clear</button></div>`:''}
- <div class="stl">${rows.map(r=>{const[l,c]=stState(r.s),se=r.d.settings||{},ck=S.sel.has(r.u);return `<div class="st${ck?' sel':''}" data-u="${r.u}"><div class="top"><input type="checkbox" class="chk" data-ck="${r.u}"${ck?' checked':''}><div class="av">${esc(r.n.trim().charAt(0).toUpperCase()||'S')}</div><div class="sp"><b>${esc(r.n)}</b><br><span class="mut" style="font-size:12px">${esc(se.targetExam||'—')}${se.grp?.name?' · '+esc(se.grp.name):''}${se.lbOn?' · 🏆':''}${appInst(r.d).installed?' · 📲':''}${se.adminNote?' · 📝':''}${se.pushSub&&se.pushSub.endpoint?' · 🔔':''}</span></div><span data-live-badge="${r.u}">${studentLiveBadgeHtml(r.u,r.s)}</span></div>
+ <div class="stl">${rows.map(r=>{const[l,c]=stState(r.s),se=r.d.settings||{},ck=S.sel.has(r.u);return `<div class="st${ck?' sel':''}" data-u="${r.u}"><div class="top"><input type="checkbox" class="chk" data-ck="${r.u}"${ck?' checked':''}><div class="av">${esc(r.n.trim().charAt(0).toUpperCase()||'S')}</div><div class="sp" style="min-width:0"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(r.n)}</b><span class="mut" style="display:block;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${emOf(r.d)?esc(emOf(r.d)):'Email not synced'}</span><span class="mut" style="font-size:12px">${esc(se.targetExam||'—')}${se.grp?.name?' · '+esc(se.grp.name):''}${se.lbOn?' · 🏆':''}${appInst(r.d).installed?' · 📲':''}${se.adminNote?' · 📝':''}${se.pushSub&&se.pushSub.endpoint?' · 🔔':''}</span></div><span data-live-badge="${r.u}">${studentLiveBadgeHtml(r.u,r.s)}</span></div>
  <div class="mini">${r.s.d7.map(m=>`<i class="${m?'':'z'}" style="height:${Math.max(m/maxw*100,8)}%"></i>`).join('')}</div>
  <div class="nums"><div><b>${dur(r.s.td)}</b><span>Today</span></div><div><b>${dur(r.s.wk)}</b><span>Week</span></div><div><b>${dur(r.s.tot)}</b><span>Total</span></div><div><b>${r.s.st}d</b><span>Streak</span></div></div></div>`}).join('')||'<div class="card mut">No students match.</div>'}</div>`;
  $('#q').oninput=e=>{S.q=e.target.value;const p=e.target.selectionStart;students(v);$('#q').focus();$('#q').setSelectionRange(p,p)};
@@ -542,6 +547,8 @@ function students(v){const q=S.q.toLowerCase(),all=Object.entries(S.users).map((
   if(r&&r[0]){try{for(const u of ids)await addUserToGroup(u,r[0],null);S.sel.clear();await load();toast(`Added ${ids.length} students to group`);render()}catch(e){toast('Failed: '+e.message)}}}}
 
 const NOTICE_TEMPLATES=[
+ ['👋 New User Setup','Welcome to JEE Tracker! Complete these 4 quick steps 🚀','Welcome to JEE Tracker! To get the best out of the app:\n1. Install JEE Tracker to your Home Screen (faster & works offline).\n2. Turn on Notifications in Settings so you never miss streak alerts.\n3. Set your Target Exam (Main / Advanced) & daily study goal.\n4. Explore Study Groups with friends — and once you try the app, please leave a quick rating in More → Reviews!'],
+ ['⏱ Daily Study','Keep your daily study streak alive! 🔥','Small daily sessions beat random marathon days. Start your Study Timer right now, complete at least 1 hour today to protect your streak, and climb up this week’s Leaderboard!'],
  ['🔥 Comeback','Time to get back on track!','You haven’t logged study time in a few days. Start a 1-hour session today to rebuild your streak!'],
  ['📲 Install App','Install JEE Tracker App','Add JEE Tracker to your home screen for one-tap access, offline mode, and faster loading.'],
  ['📝 Mock Test','Weekly Mock Test Reminder','Take a mock test this week and log your score in Tests to track your percentile and weak areas.'],
@@ -586,7 +593,7 @@ function student(v){const u=S.open,d=S.users[u];if(!d){S.open=null;return render
  const open=rv.filter(r=>!r.completed).sort((a,b)=>(a.dueDate||'').localeCompare(b.dueDate||'')),over=open.filter(r=>r.dueDate<t0).length,dueT=open.filter(r=>r.dueDate===t0).length;
  const lbRow=S.lb.find(x=>x.id===u&&isCurWeekLb(x)),onLb=!!(se.lbOn||lbRow),curGrp=se.grp&&se.grp.code?se.grp:null,ai=appInst(d),prNow=isOnlineNow(u)||isStudyingNow(u)?(S.presence[u]||{view:'timer',studying:isStudyingNow(u)}):null;
  v.innerHTML=`<div class="row" style="margin-bottom:12px"><button id="bk">← All students</button><span class="sp"></span><button id="nt" class="p">Send notice</button><button id="rn">Rename</button><button id="dl" class="d">Delete</button></div>
- <div class="hero"><div class="row" style="flex-wrap:nowrap"><div class="av" style="background:rgba(255,255,255,.2);width:52px;height:52px;flex-basis:52px;font-size:20px">${esc(nm(u,d).trim().charAt(0).toUpperCase()||'S')}</div><div class="sp"><h2>${esc(nm(u,d))}</h2><p>${esc(se.targetExam||'—')} · ID ${u}</p></div></div>
+ <div class="hero"><div class="row" style="flex-wrap:nowrap"><div class="av" style="background:rgba(255,255,255,.2);width:52px;height:52px;flex-basis:52px;font-size:20px">${esc(nm(u,d).trim().charAt(0).toUpperCase()||'S')}</div><div class="sp"><h2>${esc(nm(u,d))}</h2><p>${emOf(d)?esc(emOf(d))+' · ':''}${esc(se.targetExam||'—')} · ID ${u}</p></div></div>
  <div class="chips"><span id="stLiveChip"${prNow?'':' hidden'} style="background:rgba(34,197,94,.28);color:#a7f3d0">${prNow?`<i class="on-dot" style="margin-right:6px"></i>${prNow.studying?'⏱ Studying now':'Online now'} · ${esc(prNow.view||'home')}`:''}</span><span>${stl}</span><span>Last active ${s.last||'never'}</span><span>${s.n} sessions</span><span>${onLb?'On leaderboard':'Not on leaderboard'}</span><span>${ai.tracked?(ai.installed?'📲 App installed ('+esc(ai.device)+')':'🌐 Browser ('+esc(ai.device)+')'):'App status not synced'}</span>${curGrp?`<span>Group: ${esc(curGrp.name||curGrp.code)}</span>`:''}${g?`<span>Goal: ${esc(GOAL_LABELS[g.type]||g.type)} ${esc(g.value)}</span>`:''}${d.updatedAt?`<span>Synced ${new Date(d.updatedAt).toLocaleString()}</span>`:''}</div></div>
  <div class="card"><div class="row"><button class="s p" id="slb">${onLb?'Sync / Update leaderboard':'Force add to leaderboard'}</button>${onLb?'<button class="s d" id="srlb">Remove from leaderboard</button>':''}<button class="s" id="sgrp">${curGrp?'Change group':'Add to group'}</button>${curGrp?'<button class="s d" id="srgrp">Remove from group</button>':''}<button class="s" id="setg">Edit targets</button><button class="s" id="sgoal">Edit goal</button><button class="s" id="snote">Admin note</button><button class="s" id="bjson">Backup JSON</button><button class="s" id="rjson">Restore JSON</button><span class="sp"></span><button class="s" id="expAll">Expand all</button></div></div>
  ${se.adminNote?`<div class="card" style="background:var(--amber-tint);border-color:var(--amber)"><div class="row"><b class="sp" style="color:var(--amber)">📝 Private Admin Note</b><button class="s" id="snote2">Edit</button></div><p style="margin:6px 0 0;white-space:pre-wrap">${esc(se.adminNote)}</p></div>`:''}
@@ -604,7 +611,7 @@ function student(v){const u=S.open,d=S.users[u];if(!d){S.open=null;return render
  <details class="card sec" data-dkey="st-rev"><summary><span class="sp">Revisions</span><small>${over} overdue · ${dueT} today · ${rv.filter(r=>r.completed).length} done</small></summary><div class="sec-body"><div class="row" style="margin-bottom:10px"><span class="mut">${open.length} pending</span><span class="sp"></span>${over?`<button id="rovr" class="s">Move ${over} overdue to today</button>`:''}<button id="ar" class="s">Add revision</button></div>${tbl(['Chapter','Round','Due','Status',''],open.slice(0,40).map(x=>`<tr><td>${esc(cn[x.chapterId]?cn[x.chapterId].name:(x.title||x.chapterId||'—'))}${cn[x.chapterId]?`<br><span class="mut">${esc(cn[x.chapterId].subject)}</span>`:''}</td><td>${x.round||'—'}</td><td>${esc(x.dueDate||'')}</td><td>${x.dueDate<t0?'<span class="badge r">Overdue</span>':x.dueDate===t0?'<span class="badge a">Today</span>':'<span class="badge">Upcoming</span>'}</td><td style="white-space:nowrap"><button class="s" data-rdone="${x.id}">Done</button> <button class="s" data-er="${x.id}">Date</button> <button class="s d" data-d="revisions:${x.id}">Delete</button></td></tr>`))}</div></details>
  <details class="card sec" data-dkey="st-sess"><summary><span class="sp">Study sessions</span><small>${s.n} total · latest 100</small></summary><div class="sec-body"><div class="row" style="margin-bottom:10px"><span class="mut">Timer + manual + admin sessions</span><span class="sp"></span><button id="as" class="s">Add session</button></div>${tbl(['Date','From – to','Length','Subject / chapter','Type',''],ss.map(x=>`<tr><td>${esc(x.date)}</td><td>${x.start&&x.end?hm(x.start)+' – '+hm(x.end):'<span class="mut">not recorded</span>'}</td><td>${dur(x.minutes)}</td><td>${esc(x.subject||'—')}${x.chapter?' · '+esc(x.chapter):''}</td><td><span class="badge">${esc(x.type||'Study')}</span> <span class="mut">${esc(x.src||'')}</span></td><td style="white-space:nowrap"><button class="s" data-es="${x.id}">Edit</button> <button class="s d" data-d="studySessions:${x.id}">Delete</button></td></tr>`))}</div></details>
  <details class="card sec" data-dkey="st-tt"><summary><span class="sp">Timetable</span><small>${(d.timeBlocks||[]).length} blocks</small></summary><div class="sec-body"><div class="row" style="margin-bottom:10px"><span class="mut">One-off and repeating time blocks</span><span class="sp"></span><button id="ab" class="s">Add block</button></div>${tbl(['Time','Title / subject','Kind','Schedule',''],(d.timeBlocks||[]).slice(0,50).map(x=>`<tr><td>${esc(x.start||'')} – ${esc(x.end||'')}</td><td><b>${esc(x.title||x.chapter||x.kind||'Block')}</b>${x.subject?`<br><span class="mut">${esc(x.subject)}${x.chapter?' · '+esc(x.chapter):''}</span>`:''}</td><td><span class="badge">${esc(x.kind||'Study')}</span></td><td>${x.repeat==='days'?'Repeats ('+(x.days||[]).map(n=>['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][n]).join(',')+')':esc(x.date||'—')}</td><td><button class="s d" data-d="timeBlocks:${x.id}">Delete</button></td></tr>`))}</div></details>
- <details class="card sec" data-dkey="st-prof"><summary><span class="sp">Profile and targets</span><small>${esc(se.targetExam||'—')} · ${se.dailyStudyHours!=null?se.dailyStudyHours+'h/day':'—'}</small></summary><div class="sec-body"><div class="kv">${[['Exam',se.targetExam],['JEE Main',se.jeeMainDate],['JEE Advanced',se.jeeAdvancedDate],['Daily study',se.dailyStudyHours!=null?se.dailyStudyHours+'h':null],['Daily questions',se.dailyQuestionTarget],['Daily revisions',se.dailyRevisionTarget],['Pomodoro',se.pomodoroMinutes?se.pomodoroMinutes+' / '+se.pomodoroBreak+' min':null],['Streak minimum',Math.max(60,Number(se.minStudyMinutesForStreak)||60)+' min'],['Leaderboard',onLb?'Enabled':'Off'],['Study group',curGrp?`${curGrp.name} (${curGrp.code})`:'None'],['Goal',g?(GOAL_LABELS[g.type]||g.type)+': '+g.value+(g.dream?' (dream '+g.dream+')':''):null],['Target college',se.targetCollegeId==='custom'?(se.customCollegeName||'Custom'):(COLLEGES[se.targetCollegeId]||se.targetCollegeId||null)],['App installed',ai.tracked?(ai.installed?`Yes (${ai.mode} · ${ai.device})`:`No (Browser · ${ai.device})`):'Not synced yet'],['App look',[se.theme,se.accent].filter(Boolean).join(' / ')],['Time blocks',(d.timeBlocks||[]).length]].map(([k,x])=>`<div><span>${k}</span><b>${esc(x==null||x===''?'—':x)}</b></div>`).join('')}</div></div></details>`;
+ <details class="card sec" data-dkey="st-prof"><summary><span class="sp">Profile and targets</span><small>${esc(se.targetExam||'—')} · ${se.dailyStudyHours!=null?se.dailyStudyHours+'h/day':'—'}</small></summary><div class="sec-body"><div class="kv">${[['Email / Account',emOf(d)||'Not synced yet'],['Exam',se.targetExam],['JEE Main',se.jeeMainDate],['JEE Advanced',se.jeeAdvancedDate],['Daily study',se.dailyStudyHours!=null?se.dailyStudyHours+'h':null],['Daily questions',se.dailyQuestionTarget],['Daily revisions',se.dailyRevisionTarget],['Pomodoro',se.pomodoroMinutes?se.pomodoroMinutes+' / '+se.pomodoroBreak+' min':null],['Streak minimum',Math.max(60,Number(se.minStudyMinutesForStreak)||60)+' min'],['Leaderboard',onLb?'Enabled':'Off'],['Study group',curGrp?`${curGrp.name} (${curGrp.code})`:'None'],['Goal',g?(GOAL_LABELS[g.type]||g.type)+': '+g.value+(g.dream?' (dream '+g.dream+')':''):null],['Target college',se.targetCollegeId==='custom'?(se.customCollegeName||'Custom'):(COLLEGES[se.targetCollegeId]||se.targetCollegeId||null)],['App installed',ai.tracked?(ai.installed?`Yes (${ai.mode} · ${ai.device})`:`No (Browser · ${ai.device})`):'Not synced yet'],['App look',[se.theme,se.accent].filter(Boolean).join(' / ')],['Time blocks',(d.timeBlocks||[]).length]].map(([k,x])=>`<div><span>${k}</span><b>${esc(x==null||x===''?'—':x)}</b></div>`).join('')}</div></div></details>`;
  const go=async f=>{try{const sy=window.scrollY;await f();render();scrollTo(0,sy)}catch(e){toast('Failed: '+e.message)}};
  $('#bk').onclick=()=>{S.open=null;render()};$('#nt').onclick=()=>sendNotice([u]);
  $('#rn').onclick=async()=>{const r=await ask('Rename student',[{l:'Name',v:nm(u,d)}]);if(r&&r[0])go(async()=>{await mutate(u,x=>setSet(x,'studentName',r[0]));
@@ -665,6 +672,8 @@ function student(v){const u=S.open,d=S.users[u];if(!d){S.open=null;return render
   const rq=await db.collection('requests').where('uid','==',u).get().catch(()=>({docs:[]}));for(const x of rq.docs)await x.ref.delete();
   await db.collection('reviews').doc(u).delete().catch(()=>{});
   await db.collection('presence').doc(u).delete().catch(()=>{});
+  await db.collection('referrals').doc(u).delete().catch(()=>{});
+  await db.collection('referralBoard').doc(u).delete().catch(()=>{});
   await db.collection('users').doc(u).delete();delete S.users[u];S.open=null;await load();toast('Student deleted');render()}catch(e){toast('Failed: '+e.message)}};
  $('#as').onclick=async()=>{const r=await ask('Add study session',[{l:'Date',t:'date',v:ymd(new Date())},{l:'Minutes',t:'number'},{l:'Subject',o:SUBS},{l:'Chapter (optional)'},{l:'Type',o:['Study','Practice','Revision','Mock']}]);
   if(r&&+r[1]>0)go(()=>add(u,'studySessions',{date:r[0],minutes:+r[1],subject:r[2],chapter:r[3],type:r[4],src:'admin'}))};
@@ -725,6 +734,141 @@ async function groups(v){const w=weekStart(),ws=new Date(w+'T00:00:00').getTime(
   box.querySelectorAll('[data-go]').forEach(a=>a.onclick=e=>{e.preventDefault();S.open=a.dataset.go;render();scrollTo(0,0)});
   box.querySelectorAll('[data-u]').forEach(r=>r.onclick=async()=>{if(await sure('Remove member from group?')){await removeUserFromGroup(r.dataset.u,id);await load();render()}})});
  v.querySelectorAll('[data-x]').forEach(b=>b.onclick=async()=>{if(!await sure('Delete this group and all its members?'))return;await deleteGroupById(b.dataset.x);await load();toast('Group deleted');render()})}
+
+/* ===== Referrals & Referralboard (Top 3 Badges + ₹100 Gift Card 14-day #1 Rule) ===== */
+const refDaysHeld=ms=>ms?Math.max(0,Math.floor((Date.now()-Number(ms))/86400000)):0;
+async function recalcReferralBoard(){
+ const existing={};S.refBoard.forEach(x=>existing[x.id]=x);
+ const prevTop1=S.refBoard.slice().filter(x=>(+x.approvedCount||0)>=1).sort((a,b)=>(+b.approvedCount||0)-(+a.approvedCount||0)||(Number(a.updatedAt)||0)-(Number(b.updatedAt)||0))[0];
+ const counts={};
+ S.referrals.forEach(r=>{if(r.status==='approved'&&r.referrerUid)counts[r.referrerUid]=(counts[r.referrerUid]||0)+1});
+ const allUids=new Set([...Object.keys(counts),...Object.keys(existing)]);
+ const ranked=[];
+ allUids.forEach(uid=>{
+  const ex=existing[uid]||{}, bonus=Math.max(0,+ex.manualBonus||0), total=(counts[uid]||0)+bonus;
+  if(total>=1){
+   const d=S.users[uid];
+   ranked.push({id:uid,name:d?nm(uid,d).slice(0,30):(ex.name||'Student '+uid.slice(0,5)),approvedCount:total,manualBonus:bonus,giftCardClaimed:!!ex.giftCardClaimed,prevTop1Since:ex.top1Since||null,updatedAt:ex.approvedCount===total&&ex.updatedAt?ex.updatedAt:Date.now()});
+  }
+ });
+ ranked.sort((a,b)=>b.approvedCount-a.approvedCount||a.updatedAt-b.updatedAt);
+ const now=Date.now();
+ const keepSet=new Set(ranked.map(r=>r.id));
+ for(let i=0;i<ranked.length;i++){
+  const r=ranked[i], isTop1=(i===0);
+  let top1Since=null;
+  if(isTop1){
+   if(prevTop1&&prevTop1.id===r.id&&r.prevTop1Since)top1Since=r.prevTop1Since;
+   else top1Since=r.prevTop1Since||now;
+  }
+  await db.collection('referralBoard').doc(r.id).set({name:r.name,approvedCount:r.approvedCount,manualBonus:r.manualBonus,rank:i+1,top1Since,giftCardClaimed:r.giftCardClaimed,updatedAt:r.updatedAt});
+ }
+ for(const uid of Object.keys(existing)){if(!keepSet.has(uid))await db.collection('referralBoard').doc(uid).delete().catch(()=>{})}
+ const rb=await db.collection('referralBoard').limit(2000).get().catch(()=>({docs:[]}));
+ S.refBoard=rb.docs.map(x=>({id:x.id,...x.data()}));
+}
+async function setReferralStatus(refId,status){
+ const r=S.referrals.find(x=>x.id===refId);if(!r)return;
+ await db.collection('referrals').doc(refId).update({status,approvedAt:status==='approved'?Date.now():null});
+ r.status=status;r.approvedAt=status==='approved'?Date.now():null;
+ await recalcReferralBoard();
+ if(status==='approved'&&r.referrerUid){
+  sendPushToUids([r.referrerUid],'🎉 Referral Approved!',`${r.referredName||'Your friend'} was approved! Check your rank on the Referralboard.`);
+ }
+}
+function referralsView(v){
+ const boardRows=S.refBoard.slice().filter(x=>(+x.approvedCount||0)>=1).sort((a,b)=>(+b.approvedCount||0)-(+a.approvedCount||0)||(Number(a.updatedAt)||0)-(Number(b.updatedAt)||0));
+ const allRefs=S.referrals.slice().sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+ const pendCnt=allRefs.filter(r=>(r.status||'pending')==='pending').length, appCnt=allRefs.filter(r=>r.status==='approved').length, rejCnt=allRefs.filter(r=>r.status==='rejected').length;
+ const filtered=S.refflt==='all'?allRefs:allRefs.filter(r=>(r.status||'pending')===S.refflt);
+
+ // Group referrals by referrer student
+ const byReferrer=new Map();
+ allRefs.forEach(r=>{const k=r.referrerUid||'unknown';if(!byReferrer.has(k))byReferrer.set(k,[]);byReferrer.get(k).push(r)});
+ const refGroups=[...byReferrer.entries()].map(([uid,items])=>({uid,name:S.users[uid]?nm(uid,S.users[uid]):'Student '+uid.slice(0,6),items,app:items.filter(x=>x.status==='approved').length,pend:items.filter(x=>(x.status||'pending')==='pending').length})).sort((a,b)=>b.app-a.app||b.pend-a.pend);
+
+ v.innerHTML=`
+ <div class="hero">
+  <div class="row"><h2 class="sp">Referral System &amp; Prizes</h2><button class="s" id="refSync" style="background:rgba(255,255,255,.16);color:#fff;border:0">Sync Board</button><button class="s" id="refManual" style="background:#fff;color:var(--hero);border:0">+ Approve Referral</button></div>
+  <p>Top 3 get glowing Avatar Badges everywhere in the app. Top #1 wins ₹100 Amazon/Flipkart Gift Card after holding #1 for <b>14 consecutive days</b>.</p>
+  <div class="chips"><span>${boardRows.length} on Referralboard</span><span>${appCnt} approved</span><span>${pendCnt} pending review</span><span>${rejCnt} rejected</span></div>
+ </div>
+
+ <div class="card">
+  <div class="row" style="margin-bottom:10px"><h3 class="sp" style="margin:0">🏆 Referralboard<small>only students with ≥ 1 approved referral</small></h3></div>
+  ${tbl(['#','Student','Approved','#1 Streak (14d rule)','₹100 Gift Card',''],boardRows.map((r,i)=>{
+   const d=S.users[r.id], days=i===0?refDaysHeld(r.top1Since):0, elig=i===0&&days>=14;
+   return `<tr>
+    <td><b>${i<3?['🥇','🥈','🥉'][i]:i+1}</b></td>
+    <td>${d?`<a href="#" data-o="${r.id}" style="color:var(--accent-ink);font-weight:700">${esc(nm(r.id,d))}</a>`:esc(r.name||r.id.slice(0,8))}${r.manualBonus?`<br><span class="mut" style="font-size:11px">incl. +${r.manualBonus} manual</span>`:''}</td>
+    <td><b>${r.approvedCount}</b></td>
+    <td>${i===0?`<span class="badge ${elig?'g':'a'}">${days} / 14 days${elig?' · Eligible!':''}</span>`:'<span class="mut">—</span>'}</td>
+    <td>${i===0?(r.giftCardClaimed?'<span class="badge g">✅ Paid</span>':`<button class="s ${elig?'p':''}" data-gc="${r.id}">Mark Paid</button>`):'<span class="mut">—</span>'}</td>
+    <td style="white-space:nowrap"><button class="s" data-rbon="${r.id}">Edit</button></td>
+   </tr>`}))}
+ </div>
+
+ <div class="card">
+  <div class="row" style="margin-bottom:10px">
+   <h3 class="sp" style="margin:0">Referral Approvals<small>${allRefs.length} total</small></h3>
+   <div class="seg">${[['pending',`Pending (${pendCnt})`],['approved','Approved'],['rejected','Rejected'],['all','All']].map(([k,l])=>`<button data-reff="${k}" class="${S.refflt===k?'on':''}">${l}</button>`).join('')}</div>
+  </div>
+  ${tbl(['Referrer','Invited Student','Invited Study Time','Status',''],filtered.map(r=>{
+   const refD=S.users[r.referrerUid], invD=S.users[r.referredUid||r.id], invSum=invD?sum(invD):null, st=r.status||'pending';
+   const stB=st==='approved'?'g':st==='rejected'?'r':'a';
+   return `<tr>
+    <td>${refD?`<a href="#" data-o="${r.referrerUid}" style="color:var(--accent-ink);font-weight:600">${esc(nm(r.referrerUid,refD))}</a>`:esc((r.referrerUid||'—').slice(0,8))}</td>
+    <td>${invD?`<a href="#" data-o="${r.referredUid||r.id}" style="color:var(--accent-ink);font-weight:600">${esc(nm(r.referredUid||r.id,invD))}</a>`:esc(r.referredName||'Student')}<br><span class="mut" style="font-size:11px">${esc(emOf(invD)||r.referredEmail||'—')} · ${r.createdAt?new Date(r.createdAt).toLocaleDateString():''}</span></td>
+    <td>${invSum?`<b>${dur(invSum.tot)}</b><br><span class="mut" style="font-size:11px">${invSum.n} sessions</span>`:'<span class="mut">—</span>'}</td>
+    <td><span class="badge ${stB}">${esc(st)}</span></td>
+    <td style="white-space:nowrap">${st!=='approved'?`<button class="s p" data-rapp="${r.id}">Approve</button> `:''}${st!=='rejected'?`<button class="s" data-rrej="${r.id}">Reject</button> `:''}<button class="s d" data-rrm="${r.id}">Delete</button></td>
+   </tr>`}))}
+ </div>
+
+ <div class="card">
+  <h3 style="margin-bottom:8px">Referrals by Student<small>${refGroups.length} student${refGroups.length===1?'':'s'}</small></h3>
+  ${refGroups.length?refGroups.map(g=>`<details data-dkey="ref-st-${esc(g.uid)}"><summary>
+   <span class="sp"><b>${esc(g.name)}</b></span>
+   <span class="badge g">${g.app} approved</span>
+   ${g.pend?`<span class="badge a">${g.pend} pending</span>`:''}
+  </summary>
+  ${tbl(['Invited Friend','Study Time','Status',''],g.items.map(r=>{
+   const invD=S.users[r.referredUid||r.id], invSum=invD?sum(invD):null, st=r.status||'pending', stB=st==='approved'?'g':st==='rejected'?'r':'a';
+   return `<tr><td>${invD?`<a href="#" data-o="${r.referredUid||r.id}" style="color:var(--accent-ink);font-weight:600">${esc(nm(r.referredUid||r.id,invD))}</a>`:esc(r.referredName||'Student')}</td><td>${invSum?dur(invSum.tot):'—'}</td><td><span class="badge ${stB}">${esc(st)}</span></td><td style="white-space:nowrap">${st!=='approved'?`<button class="s p" data-rapp="${r.id}">Approve</button> `:''}${st!=='rejected'?`<button class="s" data-rrej="${r.id}">Reject</button>`:''}</td></tr>`}))}
+  </details>`).join(''):'<p class="mut" style="margin:0">No referrals recorded yet.</p>'}
+ </div>`;
+
+ v.querySelectorAll('[data-o]').forEach(a=>a.onclick=e=>{e.preventDefault();S.open=a.dataset.o;render();scrollTo(0,0)});
+ v.querySelectorAll('[data-reff]').forEach(b=>b.onclick=()=>{S.refflt=b.dataset.reff;render()});
+ $('#refSync').onclick=async()=>{try{await recalcReferralBoard();toast('Referralboard synced');render()}catch(e){toast('Failed: '+e.message)}};
+ $('#refManual').onclick=async()=>{const opts=studentOpts();if(!opts.length){toast('No students found');return}
+  const r=await ask('Manually approve referral for a student',[{l:'Referrer (who gets credit)',o:opts},{l:'Invited student (optional — leave blank for +1 bonus)',o:[{v:'',l:'None (just add +1 manual bonus)'},...opts]}],'Approve');
+  if(!r||!r[0])return;
+  try{
+   const refUid=r[0], invUid=r[1];
+   if(invUid&&invUid!==refUid){
+    const invD=S.users[invUid];
+    await db.collection('referrals').doc(invUid).set({referrerUid:refUid,referredUid:invUid,referredName:invD?nm(invUid,invD):'Student',referredEmail:emOf(invD),status:'approved',createdAt:Date.now(),approvedAt:Date.now()});
+    await load();
+   } else {
+    const ex=S.refBoard.find(x=>x.id===refUid);
+    const newBonus=(ex&&+ex.manualBonus||0)+1;
+    if(ex)ex.manualBonus=newBonus; else S.refBoard.push({id:refUid,name:nm(refUid,S.users[refUid]),approvedCount:newBonus,manualBonus:newBonus,updatedAt:Date.now()});
+   }
+   await recalcReferralBoard();
+   sendPushToUids([refUid],'🎉 Referral Approved!','Admin approved a referral on your account. Check your rank on the Referralboard!');
+   toast('Referral approved & board updated');render();
+  }catch(e){toast('Failed: '+e.message)}};
+ v.querySelectorAll('[data-rapp]').forEach(b=>b.onclick=async()=>{try{await setReferralStatus(b.dataset.rapp,'approved');toast('Referral approved');render()}catch(e){toast('Failed: '+e.message)}});
+ v.querySelectorAll('[data-rrej]').forEach(b=>b.onclick=async()=>{try{await setReferralStatus(b.dataset.rrej,'rejected');toast('Referral rejected');render()}catch(e){toast('Failed: '+e.message)}});
+ v.querySelectorAll('[data-rrm]').forEach(b=>b.onclick=async()=>{if(!await sure('Delete this referral record?'))return;try{await db.collection('referrals').doc(b.dataset.rrm).delete();S.referrals=S.referrals.filter(x=>x.id!==b.dataset.rrm);await recalcReferralBoard();toast('Referral deleted');render()}catch(e){toast('Failed: '+e.message)}});
+ v.querySelectorAll('[data-gc]').forEach(b=>b.onclick=async()=>{if(!await sure('Mark ₹100 Amazon/Flipkart Gift Card as paid to this #1 student?'))return;
+  try{await db.collection('referralBoard').doc(b.dataset.gc).update({giftCardClaimed:true});const row=S.refBoard.find(x=>x.id===b.dataset.gc);if(row)row.giftCardClaimed=true;sendPushToUids([b.dataset.gc],'🎁 ₹100 Gift Card Awarded!','Congrats on holding #1 for 2 weeks! Your ₹100 Gift Card has been marked awarded.');toast('Marked ₹100 Gift Card paid');render()}catch(e){toast('Failed: '+e.message)}});
+ v.querySelectorAll('[data-rbon]').forEach(b=>b.onclick=async()=>{const row=S.refBoard.find(x=>x.id===b.dataset.rbon);if(!row)return;
+  const r=await ask('Edit Referralboard Entry',[{l:'Manual bonus referrals (added to approved docs)',t:'number',v:row.manualBonus||0},{l:'#1 Hold Start Date (YYYY-MM-DD, optional)',t:'date',v:row.top1Since?ymd(new Date(row.top1Since)):''},{l:'₹100 Gift Card Paid?',o:[{v:'0',l:'Not paid'},{v:'1',l:'Paid'}],v:row.giftCardClaimed?'1':'0'}],'Save');
+  if(!r)return;
+  try{row.manualBonus=Math.max(0,+r[0]||0);if(r[1])row.top1Since=new Date(r[1]+'T00:00:00').getTime();row.giftCardClaimed=r[2]==='1';await recalcReferralBoard();toast('Updated Referralboard');render()}catch(e){toast('Failed: '+e.message)}});
+}
 
 /* ===== Requests (WhatsApp-style Inbox for requests, bug reports & group delete approvals) ===== */
 function requestsView(v){
@@ -953,16 +1097,17 @@ $('#lk').onclick=()=>{const f=$('#mf');
  $('#lx').onclick=()=>{$('#md').style.display='none'};f.onsubmit=e=>e.preventDefault()};
 
 /* ===== Boot / auth ===== */
-let unsub=null,unsubReq=null,unsubPres=null,presTick=null;
+let unsub=null,unsubReq=null,unsubPres=null,unsubRef=null,presTick=null;
 async function boot(){$('#login').hidden=true;$('#app').hidden=false;$('#v').innerHTML='<p class="mut">Loading…</p>';
  try{await load()}catch(e){$('#v').innerHTML='<div class="card">Could not load data: '+esc(e.message)+'. Check the Firestore rules for the admin email.</div>';return}
- unsub&&unsub();unsubReq&&unsubReq();unsubPres&&unsubPres();clearInterval(presTick);
+ unsub&&unsub();unsubReq&&unsubReq();unsubPres&&unsubPres();unsubRef&&unsubRef();clearInterval(presTick);
  unsub=db.collection('notices').onSnapshot(s=>{S.notices=s.docs.map(x=>({id:x.id,...x.data()}));nav();if(S.tab==='notices'&&!S.open&&!(document.activeElement&&document.activeElement.matches('input,select,textarea')))render()});
  unsubReq=db.collection('requests').onSnapshot(s=>{S.requests=s.docs.map(x=>({id:x.id,...x.data()}));nav();if(S.tab==='requests'&&!S.open&&!(document.activeElement&&document.activeElement.matches('input,select,textarea')))render()},()=>{});
  unsubPres=db.collection('presence').onSnapshot(s=>{S.presence={};s.docs.forEach(x=>{S.presence[x.id]={uid:x.id,...x.data()}});patchLiveUi()},()=>{});
+ unsubRef=db.collection('referrals').onSnapshot(s=>{S.referrals=s.docs.map(x=>({id:x.id,...x.data()}));nav();if(S.tab==='referrals'&&!S.open&&!(document.activeElement&&document.activeElement.matches('input,select,textarea')))render()},()=>{});
  clearInterval(presTick);presTick=setInterval(()=>{if(!document.hidden)patchLiveUi()},10000);
  render()}
-auth.onAuthStateChanged(u=>{if(u&&ADMINS.includes((u.email||'').toLowerCase()))boot();else{if(u){$('#le').textContent='This account is not an admin.';auth.signOut()}$('#login').hidden=false;$('#app').hidden=true;unsub&&unsub();unsubReq&&unsubReq();unsubPres&&unsubPres();clearInterval(presTick)}});
+auth.onAuthStateChanged(u=>{if(u&&ADMINS.includes((u.email||'').toLowerCase()))boot();else{if(u){$('#le').textContent='This account is not an admin.';auth.signOut()}$('#login').hidden=false;$('#app').hidden=true;unsub&&unsub();unsubReq&&unsubReq();unsubPres&&unsubPres();unsubRef&&unsubRef();clearInterval(presTick)}});
 $('#go').onclick=()=>auth.signInWithEmailAndPassword($('#em').value.trim(),$('#pw').value).catch(e=>$('#le').textContent='Sign-in failed: '+e.code);
 $('#pw').onkeydown=e=>{if(e.key==='Enter')$('#go').click()};$('#out').onclick=()=>auth.signOut();
 $('#rf').onclick=async()=>{toast('Refreshing…');try{await load();render();toast('Data refreshed')}catch(e){toast('Refresh failed: '+e.message)}};
