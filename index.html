@@ -203,8 +203,14 @@ details.card.sec>.sec-body{padding:14px 16px 16px}
 .sv-pill-off{background:var(--tile);color:var(--mut);padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700}
 .sv-item{border:1px solid var(--line);border-radius:14px;padding:11px 13px;cursor:pointer;transition:border-color .15s,background .15s;margin-bottom:8px;background:var(--card)}
 .sv-item.on{border-color:var(--a);background:var(--a-tint)}
-.sv-layout{display:grid;grid-template-columns:minmax(220px,300px) minmax(0,1fr);gap:14px;align-items:start}
-@media(max-width:780px){.sv-layout{grid-template-columns:1fr}}
+.sv-layout{display:grid;grid-template-columns:minmax(220px,290px) minmax(0,1fr);gap:14px;align-items:start;width:100%;max-width:100%}
+.sv-layout>*{min-width:0;max-width:100%}
+.sv-layout .card,.sv-qcard,.sv-item,.sv-ans-item,.sv-stat{min-width:0;max-width:100%;overflow-wrap:break-word;box-sizing:border-box}
+.sv-bar-head{flex-wrap:wrap}.sv-bar-head>span{min-width:0;overflow-wrap:break-word}
+.sv-ans-meta{flex-wrap:wrap}
+.sv-qcard input:not([type="checkbox"]),.sv-qcard textarea,.sv-qcard select{max-width:100%;min-width:0;box-sizing:border-box}
+.sv-tbl-wrap{width:100%;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:780px){.sv-layout{grid-template-columns:minmax(0,1fr)}}
 
 .pdf-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px;margin:6px 0 10px}
 @media(max-width:480px){.pdf-grid{grid-template-columns:1fr}}
@@ -1510,7 +1516,7 @@ function surveysView(v){
   <div id="svQs">${svDraft.qs.map((q,i)=>`<div class="sv-qcard" data-qi="${i}">
    <div class="sv-qhead">
     <span class="sv-qnum">Question ${i+1}</span>
-    <select class="sv-qtype" style="width:auto;min-width:190px">
+    <select class="sv-qtype" style="width:auto;max-width:100%;min-width:150px">
      <option value="mcq" ${q.type==='mcq'?'selected':''}>Multiple Choice (Single)</option>
      <option value="multi" ${q.type==='multi'?'selected':''}>Multiple Select (Checkboxes)</option>
      <option value="rating" ${q.type==='rating'?'selected':''}>Rating (1–5 Stars)</option>
@@ -1626,7 +1632,7 @@ function surveysView(v){
      </div>`}).join('')}</div>
    </div>`})()}
   <details class="card" data-dkey="sv_indiv_${cur.id}" style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">Individual Student Responses (${resps.length})</summary>
-   <div style="overflow-x:auto;margin-top:10px">${resps.length?`<table class="tbl"><thead><tr><th>Student</th><th>Submitted</th>${qs.map((q,i)=>`<th>Q${i+1}: ${esc(q.text.slice(0,28))}</th>`).join('')}</tr></thead><tbody>${indivRows}</tbody></table>`:'<p class="mut">No responses submitted yet.</p>'}</div>
+   <div class="sv-tbl-wrap" style="margin-top:10px">${resps.length?`<table class="tbl"><thead><tr><th>Student</th><th>Submitted</th>${qs.map((q,i)=>`<th>Q${i+1}: ${esc(q.text.slice(0,28))}</th>`).join('')}</tr></thead><tbody>${indivRows}</tbody></table>`:'<p class="mut">No responses submitted yet.</p>'}</div>
   </details>`;
  }
 
