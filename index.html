@@ -234,6 +234,43 @@ details.card.sec>.sec-body{padding:14px 16px 16px}
 .rq-typ-dots i{display:inline-block;width:5px;height:5px;border-radius:50%;background:#16A34A;margin:0 1px;animation:rqb 1.1s infinite ease-in-out}
 .rq-typ-dots i:nth-child(2){animation-delay:.18s}.rq-typ-dots i:nth-child(3){animation-delay:.36s}
 @keyframes rqb{0%,80%,100%{opacity:.25;transform:scale(.8)}40%{opacity:1;transform:scale(1.15)}}
+
+.wa-chat{display:flex;flex-direction:column;width:100%;max-width:100%;border-radius:18px;overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow);height:calc(100dvh - 132px);min-height:480px;background:#EFEAE2}
+[data-theme="dark"] .wa-chat,[data-theme="black"] .wa-chat{background:#0B141A}
+.wa-hd{background:#075E54;color:#fff;padding:10px 12px;display:flex;align-items:center;gap:9px;min-width:0;flex:0 0 auto}
+[data-theme="dark"] .wa-hd,[data-theme="black"] .wa-hd{background:#1F2C34;border-bottom:1px solid rgba(255,255,255,.08)}
+.wa-hd a{color:#fff!important;text-decoration:none}
+.wa-back{background:transparent;border:0;color:#fff;font-size:20px;line-height:1;padding:4px 7px;border-radius:999px;cursor:pointer;flex:0 0 auto}
+.wa-back:hover{background:rgba(255,255,255,.14)}
+.wa-av{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.22);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;flex:0 0 38px}
+.wa-sub{font-size:12px;color:rgba(255,255,255,.82);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wa-sub .wa-on{color:#4ADE80;font-weight:700}
+.wa-bar{background:var(--card);border-bottom:1px solid var(--line);padding:7px 12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex:0 0 auto}
+.wa-bd{flex:1;overflow-y:auto;overflow-x:hidden;padding:12px 14px;display:flex;flex-direction:column;gap:6px;min-width:0;background-image:radial-gradient(rgba(0,0,0,.045) 1px,transparent 1px);background-size:18px 18px}
+[data-theme="dark"] .wa-bd,[data-theme="black"] .wa-bd{background-image:radial-gradient(rgba(255,255,255,.04) 1px,transparent 1px)}
+.wa-day{align-self:center;background:rgba(255,255,255,.88);color:#54656F;font-size:11px;font-weight:600;padding:4px 11px;border-radius:8px;margin:6px 0;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+[data-theme="dark"] .wa-day,[data-theme="black"] .wa-day{background:#182229;color:#8696A0}
+.wa-msg{max-width:82%;padding:7px 10px 5px;border-radius:12px;font-size:13.5px;line-height:1.4;word-break:break-word;box-shadow:0 1px 1.5px rgba(0,0,0,.1);position:relative}
+.wa-msg.in{align-self:flex-start;background:#fff;color:#111B21;border-top-left-radius:3px}
+.wa-msg.me{align-self:flex-end;background:#D9FDD3;color:#111B21;border-top-right-radius:3px}
+[data-theme="dark"] .wa-msg.in,[data-theme="black"] .wa-msg.in{background:#202C33;color:#E9EDEF}
+[data-theme="dark"] .wa-msg.me,[data-theme="black"] .wa-msg.me{background:#005C4B;color:#E9EDEF}
+.wa-meta{display:flex;align-items:center;justify-content:flex-end;gap:4px;margin-top:3px;font-size:10.5px;color:#667781}
+[data-theme="dark"] .wa-msg.me .wa-meta,[data-theme="black"] .wa-msg.me .wa-meta{color:rgba(233,237,239,.72)}
+[data-theme="dark"] .wa-msg.in .wa-meta,[data-theme="black"] .wa-msg.in .wa-meta{color:#8696A0}
+.wa-tk-seen{color:#53BDEB;font-weight:800;font-size:12px;letter-spacing:-1px}
+.wa-tk-sent{opacity:.75;font-size:11.5px}
+.wa-prev{background:var(--card);border-top:1px solid var(--line);padding:7px 12px;display:flex;align-items:center;gap:10px;flex:0 0 auto}
+.wa-prev img{width:44px;height:44px;border-radius:8px;object-fit:cover;border:1px solid var(--line)}
+.wa-ft{background:#F0F2F5;padding:8px 10px;display:flex;align-items:center;gap:8px;flex:0 0 auto}
+[data-theme="dark"] .wa-ft,[data-theme="black"] .wa-ft{background:#202C33}
+.wa-pill{flex:1;display:flex;align-items:center;gap:6px;background:#fff;border-radius:24px;padding:4px 10px;min-width:0;border:1px solid rgba(0,0,0,.06)}
+[data-theme="dark"] .wa-pill,[data-theme="black"] .wa-pill{background:#2A3942;border-color:transparent}
+.wa-pill input{flex:1;min-width:0;border:0!important;background:transparent!important;padding:7px 4px!important;font-size:14px;color:#111B21;outline:none;box-shadow:none!important}
+[data-theme="dark"] .wa-pill input,[data-theme="black"] .wa-pill input{color:#E9EDEF}
+.wa-cam{background:transparent;border:0;font-size:19px;cursor:pointer;padding:4px;line-height:1;opacity:.85;flex:0 0 auto}
+.wa-send{width:42px;height:42px;border-radius:50%;border:0;background:#00A884;color:#fff;font-size:18px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:0 0 auto;box-shadow:0 2px 6px rgba(0,168,132,.35)}
+.wa-send:disabled{opacity:.55}
 .adm-lb .row button,.adm-lb .row a{background:#fff;color:#0B1630;border:0;border-radius:999px;padding:8px 18px;font:700 13px Inter,sans-serif;cursor:pointer;text-decoration:none}
 </style></head><body>
 
@@ -1222,7 +1259,42 @@ function referralsView(v){
  v.querySelectorAll('[data-rrej]').forEach(b=>b.onclick=async()=>{try{await setReferralStatus(b.dataset.rrej,'rejected');toast('Referral rejected');render()}catch(e){toast('Failed: '+e.message)}});
  v.querySelectorAll('[data-rrm]').forEach(b=>b.onclick=async()=>{if(!await sure('Delete this referral record?'))return;try{await db.collection('referrals').doc(b.dataset.rrm).delete();S.referrals=S.referrals.filter(x=>x.id!==b.dataset.rrm);toast('Referral deleted');render()}catch(e){toast('Failed: '+e.message)}});
 }
-let _rqTypTimer=null,_admTypLast=0;
+let _rqTypTimer=null,_admTypLast=0,_admReqImg='';
+function compressAdmImg(file){
+ return new Promise((resolve,reject)=>{
+  if(!file||!file.type||!file.type.startsWith('image/')){reject(new Error('Select an image file'));return}
+  const reader=new FileReader();
+  reader.onerror=()=>reject(new Error('Could not read file'));
+  reader.onload=ev=>{
+   const img=new Image();
+   img.onerror=()=>reject(new Error('Invalid image'));
+   img.onload=()=>{
+    const MAX=720;let w=img.naturalWidth||img.width,h=img.naturalHeight||img.height;
+    if(w>MAX||h>MAX){if(w>=h){h=Math.round(h*(MAX/w));w=MAX}else{w=Math.round(w*(MAX/h));h=MAX}}
+    const c=document.createElement('canvas');c.width=w;c.height=h;
+    const ctx=c.getContext('2d');ctx.fillStyle='#ffffff';ctx.fillRect(0,0,w,h);ctx.drawImage(img,0,0,w,h);
+    const testW=c.toDataURL('image/webp',0.55);
+    const mime=testW.startsWith('data:image/webp')?'image/webp':'image/jpeg';
+    let out=mime==='image/webp'?testW:c.toDataURL('image/jpeg',0.58);
+    for(const q of [0.46,0.36,0.28]){if(out.length<=74000)break;out=c.toDataURL(mime,q)}
+    if(out.length>78000){
+     const c2=document.createElement('canvas');c2.width=Math.round(w*0.72);c2.height=Math.round(h*0.72);
+     const x2=c2.getContext('2d');x2.fillStyle='#ffffff';x2.fillRect(0,0,c2.width,c2.height);x2.drawImage(c,0,0,c2.width,c2.height);
+     out=c2.toDataURL(mime,0.32);
+    }
+    resolve(out);
+   };
+   img.src=ev.target.result;
+  };
+  reader.readAsDataURL(file);
+ });
+}
+function waDayLabel(ts){
+ const d=new Date(ts),t=new Date(),y=new Date(Date.now()-86400000);
+ if(d.toDateString()===t.toDateString())return 'Today';
+ if(d.toDateString()===y.toDateString())return 'Yesterday';
+ return d.toLocaleDateString([],{day:'numeric',month:'short',year:'numeric'});
+}
 function isStuTypingReq(cur){
  if(!cur||!cur.uid)return false;
  const pr=S.presence[cur.uid];
@@ -1231,13 +1303,17 @@ function isStuTypingReq(cur){
 function reqThreadHtml(cur){
  const th=cur.thread||[];
  const lastAdminIdx=th.reduce((acc,m,i)=>m.from==='admin'?i:acc,-1);
- const msgs=th.map((m,mi)=>{
+ let lastDay='', out='';
+ th.forEach((m,mi)=>{
+  const dl=waDayLabel(m.t||Date.now());
+  if(dl!==lastDay){lastDay=dl;out+=`<div class="wa-day">${esc(dl)}</div>`}
   const isAdm=m.from==='admin';
-  const tick=isAdm&&mi===lastAdminIdx?(cur.sRead?'<span class="rq-seen">✓✓ Seen</span>':'<span class="rq-sent">✓ Sent</span>'):'';
-  return `<div class="msg ${isAdm?'a':''}">${m.text?`<div>${esc(m.text)}</div>`:''}${m.img&&String(m.img).startsWith('data:image/')?`<img class="rq-img" src="${m.img}" alt="Student attachment" data-azoom="1"><button type="button" class="rq-img-rm" data-rimgrm="${mi}">Remove image (free space)</button>`:''}<small>${isAdm?'You':'Student'} · ${new Date(m.t).toLocaleString([],{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})}${tick}</small></div>`;
- }).join('');
- const typ=isStuTypingReq(cur)?`<div class="rq-typ-bub"><span>typing</span><span class="rq-typ-dots"><i></i><i></i><i></i></span></div>`:'';
- return msgs+typ;
+  const tm=new Date(m.t||Date.now()).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  const tick=isAdm?(mi===lastAdminIdx?(cur.sRead?'<span class="wa-tk-seen" title="Seen">✓✓</span>':'<span class="wa-tk-sent" title="Sent">✓</span>'):'<span class="wa-tk-seen">✓✓</span>'):'';
+  out+=`<div class="wa-msg ${isAdm?'me':'in'}">${m.text?`<div>${esc(m.text)}</div>`:''}${m.img&&String(m.img).startsWith('data:image/')?`<img class="rq-img" src="${m.img}" alt="Attachment" data-azoom="1"><button type="button" class="rq-img-rm" data-rimgrm="${mi}">Remove image</button>`:''}<div class="wa-meta"><span>${tm}</span>${tick}</div></div>`;
+ });
+ if(isStuTypingReq(cur))out+=`<div class="rq-typ-bub"><span>typing</span><span class="rq-typ-dots"><i></i><i></i><i></i></span></div>`;
+ return out;
 }
 function bindReqChatMedia(bd,cur){
  if(!bd||!cur)return;
@@ -1259,16 +1335,16 @@ function patchReqChatLive(){
  const bd=$('#rChatBd'); if(!bd)return;
  const cur=S.requests.find(x=>x.id===S.ropen); if(!cur)return;
  if(!cur.aRead)db.collection('requests').doc(cur.id).update({aRead:true}).catch(()=>{});
- const nearBot=(bd.scrollHeight-bd.scrollTop-bd.clientHeight)<90;
- const prevCnt=bd.querySelectorAll('.msg').length;
+ const nearBot=(bd.scrollHeight-bd.scrollTop-bd.clientHeight)<95;
+ const prevCnt=bd.querySelectorAll('.wa-msg').length;
  bd.innerHTML=reqThreadHtml(cur);
  bindReqChatMedia(bd,cur);
- if(nearBot||bd.querySelectorAll('.msg').length>prevCnt)bd.scrollTop=bd.scrollHeight;
+ if(nearBot||bd.querySelectorAll('.wa-msg').length>prevCnt)bd.scrollTop=bd.scrollHeight;
  const sub=$('#rChatSub');
  if(sub){
   const typ=isStuTypingReq(cur);
   const pr=S.presence[cur.uid], on=pr&&Date.now()-(+pr.lastSeen||0)<90000;
-  sub.innerHTML=typ?'<span class="rq-typ-hd">● typing…</span>':(on?'<span class="rq-typ-hd">● Online</span> · ':'')+esc(cur.title||'Request')+' · '+esc(cur.category||'General');
+  sub.innerHTML=typ?'<span class="wa-on">typing…</span>':(on?'<span class="wa-on">online</span> · ':'')+esc(cur.title||'Request');
   clearTimeout(_rqTypTimer);
   if(typ)_rqTypTimer=setTimeout(patchReqChatLive,2500);
  }
@@ -1287,27 +1363,31 @@ function requestsView(v){
  if(cur&&!cur.aRead)db.collection('requests').doc(cur.id).update({aRead:true}).catch(()=>{});
 
  const curD=cur?S.users[cur.uid]:null,curNm=cur?(curD?nm(cur.uid,curD):cur.name||cur.uid?.slice(0,8)||'Student'):'',curSt=cur?(cur.status||'Pending'):'',isGd=cur&&cur.category==='Group Delete'&&cur.groupCode&&curSt==='Pending';
- v.innerHTML=cur?`<div class="rchat-full">
-  <div class="nchat">
-   <div class="nchat-hd">
-    <button class="s nback" id="rBack" title="Back to Requests">←</button>
-    <div class="av nchat-av" style="width:34px;height:34px;flex:0 0 34px;font-size:13px">${esc(curNm.trim().charAt(0).toUpperCase()||'S')}</div>
-    <div class="sp" style="min-width:0;overflow:hidden">
-     <div style="display:flex;align-items:center;gap:6px;min-width:0"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0">${curD?`<a href="#" data-o="${cur.uid}" style="color:var(--accent-ink);font-weight:700">${esc(curNm)}</a>`:`<b>${esc(curNm)}</b>`}</span><span class="nchip ${stChip(curSt)}" style="flex:0 0 auto">${esc(curSt)}</span></div>
-     <div class="mut" id="rChatSub" style="font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${isStuTypingReq(cur)?'<span class="rq-typ-hd">● typing…</span>':esc(cur.title||'Request')+' · '+esc(cur.category||'General')}</div>
-    </div>
-    <button class="s d" data-rdel="${cur.id}" style="flex:0 0 auto;padding:6px 10px">Delete</button>
+ v.innerHTML=cur?`<div class="wa-chat">
+  <div class="wa-hd">
+   <button class="wa-back" id="rBack" title="Back">←</button>
+   <div class="wa-av">${esc(curNm.trim().charAt(0).toUpperCase()||'S')}</div>
+   <div class="sp" style="min-width:0;overflow:hidden">
+    <div style="display:flex;align-items:center;gap:6px;min-width:0"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700;font-size:15px">${curD?`<a href="#" data-o="${cur.uid}">${esc(curNm)}</a>`:esc(curNm)}</span></div>
+    <div class="wa-sub" id="rChatSub">${isStuTypingReq(cur)?'<span class="wa-on">typing…</span>':esc(cur.title||'Request')}</div>
    </div>
-   <div class="rbar">
-    <span class="mut" style="font-size:12px">Status:</span>
-    <select data-rst="${cur.id}">${sts.map(o=>`<option${o===curSt?' selected':''}>${o}</option>`).join('')}</select>
-    ${isGd?`<span class="sp"></span><button class="s d" data-gdok="${cur.id}">Approve &amp; Delete Group (${esc(cur.groupCode)})</button><button class="s" data-gdno="${cur.id}">Reject</button>`:''}
+   <button class="s" data-rdel="${cur.id}" style="background:rgba(255,255,255,.16);color:#fff;border:0;padding:6px 10px;flex:0 0 auto">Delete</button>
+  </div>
+  <div class="wa-bar">
+   <span class="mut" style="font-size:12px">Status:</span>
+   <select data-rst="${cur.id}" style="width:auto;padding:5px 9px;font-size:12.5px">${sts.map(o=>`<option${o===curSt?' selected':''}>${o}</option>`).join('')}</select>
+   <span class="nchip" style="margin-left:auto">${esc(cur.category||'General')}</span>
+   ${isGd?`<button class="s d" data-gdok="${cur.id}">Approve &amp; Delete Group (${esc(cur.groupCode)})</button><button class="s" data-gdno="${cur.id}">Reject</button>`:''}
+  </div>
+  <div class="wa-bd" id="rChatBd">${reqThreadHtml(cur)}</div>
+  <div id="admImgPrevSlot"></div>
+  <div class="wa-ft">
+   <input type="file" id="rAdmImgInp" accept="image/*" hidden>
+   <div class="wa-pill">
+    <button type="button" class="wa-cam" id="rAdmCam" title="Attach image">📷</button>
+    <input id="rReplyInp" placeholder="Message ${esc(curNm)}…">
    </div>
-   <div class="nchat-bd" id="rChatBd">${reqThreadHtml(cur)}</div>
-   <div class="nchat-ft">
-    <input id="rReplyInp" placeholder="Write a reply to ${esc(curNm)}…" style="flex:1">
-    <button class="p s" id="rReplySend" style="padding:9px 16px">Send</button>
-   </div>
+   <button type="button" class="wa-send" id="rReplySend" title="Send">➤</button>
   </div>
  </div>`:`<div class="card" style="padding:12px 14px">
   <div class="row" style="margin-bottom:8px"><h3 class="sp" style="margin:0">Student Requests</h3>${unrCnt?'<button class="s" id="rMarkRead">Mark all read</button>':''}<span class="mut" style="font-size:12px">${allSorted.length} total · ${pendCnt} pending</span></div>
@@ -1348,8 +1428,29 @@ function requestsView(v){
   try{await db.collection('requests').doc(r.id).update({status:'Rejected',updated:Date.now(),sRead:false,aRead:true,thread:firebase.firestore.FieldValue.arrayUnion({from:'admin',text:'Group deletion request was rejected.',t:Date.now()})});
    if(r.uid)sendPushToUids([r.uid],'Group deletion rejected',`Your request to delete ${r.groupName||r.groupCode} was rejected.`);toast('Request rejected')}catch(e){toast('Failed: '+e.message)}});
  if($('#rReplySend')&&cur){
-  const doSend=async()=>{const inp=$('#rReplyInp'),txt=inp.value.trim();if(!txt)return;
-   try{await db.collection('requests').doc(cur.id).update({thread:firebase.firestore.FieldValue.arrayUnion({from:'admin',text:txt,t:Date.now()}),updated:Date.now(),sRead:false,aRead:true,aTyping:0});inp.value='';if(cur.uid)sendPushToUids([cur.uid],`Reply: ${cur.title||'Your request'}`,txt);toast('Reply sent')}catch(e){toast('Failed: '+e.message)}};
+  const drawAdmPrev=()=>{
+   const sl=$('#admImgPrevSlot');if(!sl)return;
+   if(!_admReqImg){sl.innerHTML='';return}
+   sl.innerHTML=`<div class="wa-prev"><img src="${_admReqImg}" alt="Preview"><span class="mut" style="flex:1;font-size:12px">Image ready (~${Math.round(_admReqImg.length*0.75/1024)} KB)</span><button type="button" class="s" id="rAdmImgRm">Remove</button></div>`;
+   if($('#rAdmImgRm'))$('#rAdmImgRm').onclick=()=>{_admReqImg='';if($('#rAdmImgInp'))$('#rAdmImgInp').value='';drawAdmPrev()};
+  };
+  drawAdmPrev();
+  if($('#rAdmCam')&&$('#rAdmImgInp'))$('#rAdmCam').onclick=()=>$('#rAdmImgInp').click();
+  if($('#rAdmImgInp'))$('#rAdmImgInp').onchange=async e=>{
+   const f=e.target.files&&e.target.files[0];if(!f)return;
+   try{toast('Compressing image…');_admReqImg=await compressAdmImg(f);drawAdmPrev()}catch(err){toast(err.message||'Image failed')}
+  };
+  const doSend=async()=>{
+   const inp=$('#rReplyInp'),txt=inp.value.trim(),img=_admReqImg;
+   if(!txt&&!img)return;
+   const item={from:'admin',text:txt||(img?'📷 Image':''),t:Date.now()};
+   if(img)item.img=img;
+   inp.value=''; _admReqImg=''; if($('#rAdmImgInp'))$('#rAdmImgInp').value=''; drawAdmPrev();
+   try{
+    await db.collection('requests').doc(cur.id).update({thread:firebase.firestore.FieldValue.arrayUnion(item),updated:Date.now(),sRead:false,aRead:true,aTyping:0});
+    if(cur.uid)sendPushToUids([cur.uid],`Reply: ${cur.title||'Your request'}`,txt||'📷 Sent an image');
+   }catch(e){toast('Failed: '+e.message)}
+  };
   $('#rReplySend').onclick=doSend;
   $('#rReplyInp').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();doSend()}};
   $('#rReplyInp').oninput=()=>{const now=Date.now();if(now-_admTypLast>2200){_admTypLast=now;db.collection('requests').doc(cur.id).update({aTyping:now}).catch(()=>{})}};
