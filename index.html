@@ -217,6 +217,12 @@ details.card.sec>.sec-body{padding:14px 16px 16px}
 .pdf-chk{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--ink);background:var(--paper2);border:1px solid var(--line);border-radius:10px;padding:7px 10px;cursor:pointer}
 .pdf-chk input{width:auto;margin:0}
 .pdf-sec{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin:10px 0 5px}
+
+.rq-img{display:block;max-width:240px;max-height:260px;width:auto;height:auto;border-radius:10px;margin-top:6px;border:1px solid var(--line);cursor:zoom-in;object-fit:contain;background:var(--paper2)}
+.rq-img-rm{display:inline-block;margin-top:4px;font-size:11px;color:var(--mut);text-decoration:underline;cursor:pointer;background:none;border:0;padding:0}
+.adm-lb{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;gap:12px}
+.adm-lb img{max-width:95vw;max-height:82vh;border-radius:12px;object-fit:contain;box-shadow:0 8px 32px rgba(0,0,0,.5)}
+.adm-lb .row button,.adm-lb .row a{background:#fff;color:#0B1630;border:0;border-radius:999px;padding:8px 18px;font:700 13px Inter,sans-serif;cursor:pointer;text-decoration:none}
 </style></head><body>
 
 <div id="login"><div class="box"><div class="logo">J</div><h1>JEE <b>Tracker</b></h1><p>Admin sign in</p>
@@ -1263,7 +1269,7 @@ function requestsView(v){
      <div class="nb">
       <div class="ntop">${r.aRead?'':'<span class="dot" style="margin-right:2px"></span>'}<span class="nnm">${esc(sn)}</span><span class="ntm">${shortTime(r.updated||r.created)}</span></div>
       <div class="ntit">${esc(r.title||'Request')}</div>
-      <div class="npre">${last?(last.from==='admin'?'You: ':'')+esc(last.text):'—'}</div>
+      <div class="npre">${last?(last.from==='admin'?'You: ':'')+(last.img?'📷 ':'')+esc(last.text||''):'—'}</div>
       <div class="nmeta"><span class="nchip ${stChip(st)}">${esc(st)}</span><span class="nchip">${esc(r.category||'General')}</span></div>
      </div>
     </div>`}).join('')||'<p class="mut" style="padding:20px;text-align:center;margin:0">No requests match.</p>'}</div>
@@ -1284,7 +1290,7 @@ function requestsView(v){
     ${isGd?`<span class="sp"></span><button class="s d" data-gdok="${cur.id}">Approve &amp; Delete Group (${esc(cur.groupCode)})</button><button class="s" data-gdno="${cur.id}">Reject</button>`:''}
    </div>
    <div class="nchat-bd" id="rChatBd">
-    ${(cur.thread||[]).map(m=>`<div class="msg ${m.from==='admin'?'a':''}">${esc(m.text)}<small>${m.from==='admin'?'You':'Student'} · ${new Date(m.t).toLocaleString([],{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})}</small></div>`).join('')}
+    ${(cur.thread||[]).map((m,mi)=>`<div class="msg ${m.from==='admin'?'a':''}">${m.text?`<div>${esc(m.text)}</div>`:''}${m.img&&String(m.img).startsWith('data:image/')?`<img class="rq-img" src="${m.img}" alt="Student attachment" data-azoom="1"><button type="button" class="rq-img-rm" data-rimgrm="${mi}">Remove image (free space)</button>`:''}<small>${m.from==='admin'?'You':'Student'} · ${new Date(m.t).toLocaleString([],{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})}</small></div>`).join('')}
    </div>
    <div class="nchat-ft">
     <input id="rReplyInp" placeholder="Write a reply to ${esc(curNm)}…" style="flex:1">
@@ -1293,7 +1299,20 @@ function requestsView(v){
   </div>
  </div>`;
 
- const bd=$('#rChatBd');if(bd)bd.scrollTop=bd.scrollHeight;
+ const bd=$('#rChatBd');if(bd){bd.scrollTop=bd.scrollHeight;
+  bd.querySelectorAll('[data-azoom]').forEach(im=>im.onclick=()=>{
+   const ov=document.createElement('div');ov.className='adm-lb';
+   ov.innerHTML=`<img src="${im.src}" alt="Attachment"><div class="row" style="gap:10px"><a href="${im.src}" download="request-image.webp">Download</a><button type="button">Close</button></div>`;
+   ov.onclick=e=>{if(e.target===ov||e.target.tagName==='BUTTON')ov.remove()};
+   document.body.appendChild(ov);
+  });
+  bd.querySelectorAll('[data-rimgrm]').forEach(btn=>btn.onclick=async()=>{
+   if(!cur||!confirm('Remove this image to free Firestore storage?'))return;
+   const idx=Number(btn.dataset.rimgrm), th=(cur.thread||[]).map((x,i)=>i===idx?{from:x.from,text:(x.text||'')+(x.text?' ':'')+'[Image removed by admin]',t:x.t}:x);
+   await db.collection('requests').doc(cur.id).update({thread:th}).catch(e=>toast('Failed: '+e.message));
+   toast('Image removed');
+  });
+ }
  v.querySelectorAll('[data-rf]').forEach(b=>b.onclick=()=>{S.rflt=b.dataset.rf;requestsView(v)});
  if($('#rMarkRead'))$('#rMarkRead').onclick=async()=>{for(const r of S.requests.filter(x=>!x.aRead))await db.collection('requests').doc(r.id).update({aRead:true}).catch(()=>{});toast('All requests marked read')};
  if($('#rqInp'))$('#rqInp').oninput=e=>{S.rq=e.target.value;const p=e.target.selectionStart;requestsView(v);const el=$('#rqInp');if(el){el.focus();el.setSelectionRange(p,p)}};
