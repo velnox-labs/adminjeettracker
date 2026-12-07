@@ -972,21 +972,46 @@ const NOTICE_TEMPLATES=[
  ['🏆 New Week','New Leaderboard Week!','Rankings have reset for the week. Study with the Study Timer to climb to the top!']
 ];
 async function sendNotice(uids){if(!uids.length){toast('No students selected');return}
+ const defReply=uids.length===1;
+ let nImg='';
  const r=await new Promise(res=>{const f=$('#mf');
   f.innerHTML=`<h3 style="margin:0 0 8px">${esc(uids.length>1?`Notice to ${uids.length} students`:'Send notice')}</h3>
-   <div class="row" style="gap:6px;margin-bottom:8px">${NOTICE_TEMPLATES.map((t,i)=>`<button type="button" class="s" data-tpl="${i}">${t[0]}</button>`).join('')}</div>
+   <div class="row" style="gap:6px;margin-bottom:8px;flex-wrap:wrap">${NOTICE_TEMPLATES.map((t,i)=>`<button type="button" class="s" data-tpl="${i}">${t[0]}</button>`).join('')}</div>
    <label for="f0">Title</label><input id="f0" type="text">
    <label for="f1">Message</label><textarea id="f1" rows="4"></textarea>
-   <div class="row" style="margin-top:16px"><span class="sp"></span><button type="button" id="x">Cancel</button><button class="p">Send</button></div>`;
+   <div style="margin-top:10px">
+    <input type="file" id="nImgFile" accept="image/*" hidden>
+    <div class="row" style="gap:8px;align-items:center"><button type="button" class="s" id="nImgPick">📷 Attach Image (optional)</button><span class="mut" id="nImgKb" style="font-size:11.5px">Auto-compressed (&lt;55 KB)</span></div>
+    <div id="nImgPrev"></div>
+   </div>
+   <label class="pdf-chk" style="margin-top:10px"><input type="checkbox" id="nAllowRep" ${defReply?'checked':''}><span>Allow student to reply <small class="mut">(untick for general one-way notification)</small></span></label>
+   <div class="row" style="margin-top:14px"><span class="sp"></span><button type="button" id="x">Cancel</button><button class="p">Send</button></div>`;
   f.querySelectorAll('[data-tpl]').forEach(b=>b.onclick=()=>{const t=NOTICE_TEMPLATES[+b.dataset.tpl];f.f0.value=t[1];f.f1.value=t[2]});
+  const pk=$('#nImgPick'),fi=$('#nImgFile'),pv=$('#nImgPrev'),kb=$('#nImgKb');
+  if(pk&&fi)pk.onclick=()=>fi.click();
+  if(fi)fi.onchange=async()=>{
+   const file=fi.files&&fi.files[0];if(!file)return;
+   if(kb)kb.textContent='Compressing…';
+   try{
+    nImg=await compressAdmImg(file);
+    const sz=Math.round(nImg.length*0.75/1024);
+    if(kb)kb.textContent=`Ready (~${sz} KB)`;
+    if(pv)pv.innerHTML=`<div class="wa-prev" style="margin-top:6px;border-radius:10px;border:1px solid var(--line)"><img src="${nImg}" alt="Preview"><span class="mut" style="flex:1;font-size:12px">Attached image (~${sz} KB)</span><button type="button" class="s" id="nImgRm">Remove</button></div>`;
+    if($('#nImgRm'))$('#nImgRm').onclick=()=>{nImg='';fi.value='';pv.innerHTML='';if(kb)kb.textContent='Auto-compressed (<55 KB)'};
+   }catch(e){nImg='';if(kb)kb.textContent='Failed';toast(e.message||'Image failed')}
+  };
   $('#md').style.display='flex';const end=v=>{$('#md').style.display='none';res(v)};$('#x').onclick=()=>end(null);
-  f.onsubmit=e=>{e.preventDefault();end([f.f0.value.trim(),f.f1.value.trim()])}});
- if(!r||!r[1])return;
- try{const title=r[0]||'Notice from admin';
- for(let i=0;i<uids.length;i+=200){const b=db.batch();uids.slice(i,i+200).forEach(u=>b.set(db.collection('notices').doc(),{uid:u,title,created:Date.now(),updated:Date.now(),aRead:true,sRead:false,thread:[{from:'admin',text:r[1],t:Date.now()}]}));await b.commit()}
- const pr=await sendPushToUids(uids,title,r[1],'/app.html');
- const pushTxt=pr.none?'':pr.err?` (${pr.err})`:` + ${pr.sent} phone push`+(pr.failed?` (${pr.failed} failed)`:'');
- toast('Notice sent'+pushTxt)}catch(e){toast('Failed: '+e.message)}}
+  f.onsubmit=e=>{e.preventDefault();end([f.f0.value.trim(),f.f1.value.trim(),!!$('#nAllowRep').checked,nImg])}});
+ if(!r||(!r[1]&&!r[3]))return;
+ try{
+  const title=r[0]||'Notice from admin', msgTxt=r[1]||(r[3]?'📷 Image notice':''), allowReply=!!r[2], img=r[3]||'';
+  const now=Date.now(), firstMsg={from:'admin',text:msgTxt,t:now};
+  if(img)firstMsg.img=img;
+  for(let i=0;i<uids.length;i+=200){const b=db.batch();uids.slice(i,i+200).forEach(u=>b.set(db.collection('notices').doc(),{uid:u,title,allowReply,created:now,updated:now,aRead:true,sRead:false,thread:[firstMsg]}));await b.commit()}
+  const pr=await sendPushToUids(uids,title,msgTxt,'/app.html');
+  const pushTxt=pr.none?'':pr.err?` (${pr.err})`:` + ${pr.sent} phone push`+(pr.failed?` (${pr.failed} failed)`:'');
+  toast((allowReply?'Notice sent':'Notification sent')+pushTxt);
+ }catch(e){toast('Failed: '+e.message)}}
 
 /* ===== One student ===== */
 const SUBS=['Physics','Chemistry','Mathematics'],SUBC={Physics:'var(--sub-p)',Chemistry:'var(--sub-c)',Mathematics:'var(--sub-m)'};
@@ -1067,7 +1092,7 @@ function student(v){const u=S.open,d=S.users[u];if(!d){S.open=null;return render
   else if(pc!==(t0x.percentile??null)){est=false}
   go(()=>mutate(u,x=>{const y=(x.tests||[]).find(z=>z.id===t0x.id);if(y){Object.assign(y,{date:r[0],name:r[1],physics:p,chemistry:c,maths:m,total:tot,percentile:pc,percentileEstimated:est,_u:Date.now()})}}))});
  v.querySelectorAll('[data-es]').forEach(b=>b.onclick=async()=>{const s0=ss.find(x=>x.id===b.dataset.es);if(!s0)return;
-  const r=await ask('Edit study session',[{l:'Date',t:'date',v:s0.date||''},{l:'Minutes',t:'number',v:Math.round(+s0.minutes||0)},{l:'Subject',o:['',...SUBS],v:s0.subject||''},{l:'Chapter',v:s0.chapter||''},{l:'Type',o:['Study','Practice','Revision','Mock'],v:s0.type||'Study'}],'Save');
+  const r=await ask('Edit study session',[{l:'Date',t:'date',v:s0.date||''},{l:'Minutes',t:'number',v:Math.round(+s0.minutes||0)},{l:'Subject',o:['',...SUBS],v:s0.subject||''},{l:'Chapter',v:s0.chapter||''},{l:'Type',o:['Study','Lecture','Practice','Revision','Mock'],v:s0.type||'Study'}],'Save');
   if(r&&+r[1]>0)go(async()=>{await mutate(u,x=>{const y=(x.studySessions||[]).find(z=>z.id===s0.id);if(y){Object.assign(y,{date:r[0],minutes:+r[1],subject:r[2],chapter:r[3],type:r[4],_u:Date.now()})}});await syncUserBoardAndGroup(u)})});
  $('#bjson').onclick=()=>exportStudentJson(u);
  $('#rjson').onclick=()=>importStudentJson(u);
@@ -1561,7 +1586,7 @@ function notices(v){
     <button class="s d" data-n="${cur.id}" style="flex:0 0 auto;padding:6px 10px">Delete</button>
    </div>
    <div class="nchat-bd" id="nChatBd">
-    ${(cur.thread||[]).map(m=>`<div class="msg ${m.from==='admin'?'a':''}">${esc(m.text)}<small>${m.from==='admin'?'You':'Student'} · ${new Date(m.t).toLocaleString([],{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})}</small></div>`).join('')}
+    ${(cur.thread||[]).map(m=>`<div class="msg ${m.from==='admin'?'a':''}">${m.text?`<div>${esc(m.text)}</div>`:''}${m.img&&String(m.img).startsWith('data:image/')?`<img class="rq-img" src="${m.img}" alt="Notice image" data-nzoom="1">`:''}<small>${m.from==='admin'?'You':'Student'} · ${new Date(m.t).toLocaleString([],{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})}${cur.allowReply===false&&m.from==='admin'?' · Notification only':''}</small></div>`).join('')}
    </div>
    <div class="nchat-ft">
     <input id="nReplyInp" placeholder="Write a reply to ${esc(curNm)}…" style="flex:1">
@@ -1570,7 +1595,7 @@ function notices(v){
   </div>
  </div>`;
 
- const bd=$('#nChatBd');if(bd)bd.scrollTop=bd.scrollHeight;
+ const bd=$('#nChatBd');if(bd){bd.scrollTop=bd.scrollHeight;bd.querySelectorAll('[data-nzoom]').forEach(im=>im.onclick=()=>{const ov=document.createElement('div');ov.className='adm-lb';ov.innerHTML=`<img src="${im.src}" alt="Notice image"><div class="row" style="gap:10px"><a href="${im.src}" download="notice-image.webp">Download</a><button type="button">Close</button></div>`;ov.onclick=e=>{if(e.target===ov||e.target.tagName==='BUTTON')ov.remove()};document.body.appendChild(ov)})}
  v.querySelectorAll('[data-nv]').forEach(b=>b.onclick=()=>{S.nview=b.dataset.nv;render()});
  if($('#newNot'))$('#newNot').onclick=openQuickNoticeModal;
  if($('#markRead'))$('#markRead').onclick=async()=>{for(const n of S.notices.filter(x=>!x.aRead))await db.collection('notices').doc(n.id).update({aRead:true}).catch(()=>{});toast('All marked read')};
