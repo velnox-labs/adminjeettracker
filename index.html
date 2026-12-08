@@ -813,7 +813,18 @@ const studyingList=()=>{const map={};
  S.lb.forEach(x=>{if((Number(x.live)||0)>Date.now()-240000&&!map[x.id])map[x.id]={uid:x.id,name:x.name,online:true,view:'timer',studying:true,timerMode:'',device:'—',mode:'—',lastPing:Number(x.live)}});
  return Object.values(map).sort((a,b)=>(b.lastPing||0)-(a.lastPing||0))};
 const browsingOnlineList=()=>Object.values(S.presence).filter(p=>p&&p.online===true&&!isStudyingNow(p.uid)&&(Date.now()-Number(p.lastPing||0))<55000).sort((a,b)=>(b.lastPing||0)-(a.lastPing||0));
-const agoTxt=ms=>{const s=Math.max(0,Math.round((Date.now()-ms)/1000));return s<15?'just now':s<60?s+'s ago':Math.floor(s/60)+'m ago'};
+const agoTxt=ms=>{
+ const s=Math.max(0,Math.round((Date.now()-ms)/1000));
+ if(s<15)return 'Just now';
+ if(s<60)return s+'s ago';
+ const m=Math.floor(s/60);
+ if(m<60)return m+'m ago';
+ const h=Math.floor(m/60), rm=m%60;
+ if(h<24)return rm?`${h}h ${rm}m ago`:`${h}h ago`;
+ const d=Math.floor(h/24), rh=h%24;
+ if(d<7)return rh?`${d}d ${rh}h ago`:`${d}d ago`;
+ return d+'d ago';
+};
 const unread=()=>S.notices.filter(n=>!n.aRead).length;
 const unreadReq=()=>S.requests.filter(r=>!r.aRead).length;
 const pendingRefCnt=()=>S.referrals.filter(r=>(r.status||'pending')==='pending').length;
@@ -838,14 +849,16 @@ function ovLiveHtml(){const on=browsingOnlineList(),st=studyingList();
  </div>
  ${(()=>{
   const onSet=new Set(on.map(p=>p.uid));
-  const rec=Object.entries(S.users).map(([u,d])=>{
+  const allRec=Object.entries(S.users).map(([u,d])=>{
    const pr=S.presence[u]||{}, ai=appInst(d);
    const ts=Math.max(Number(pr.lastPing)||0,Number(pr.lastSeen)||0,Number(ai.lastOpened)||0,Number(d.updatedAt)||0);
    return {u,d,n:nm(u,d),em:emOf(d)||'',ai,ts,online:onSet.has(u)};
-  }).filter(x=>x.ts>0).sort((a,b)=>b.ts-a.ts).slice(0,15);
+  }).filter(x=>x.ts>0).sort((a,b)=>b.ts-a.ts);
+  const shown=S.recMore?allRec:allRec.slice(0,5);
+  const moreCnt=Math.max(0,allRec.length-5);
   return `<div class="card">
-   <div class="row" style="margin-bottom:10px"><h3 class="sp" style="margin:0">🕒 Recent Login Students<small>Latest ${rec.length} active</small></h3></div>
-   ${tbl(['Student','Last Login','Device / Mode','Status'],rec.map(r=>`<tr>
+   <div class="row" style="margin-bottom:10px;gap:8px;flex-wrap:wrap"><h3 class="sp" style="margin:0">🕒 Recent Login Students<small>Top ${shown.length} of ${allRec.length}</small></h3>${moreCnt?`<button class="s" id="ovRecMore">${S.recMore?'Show less':`See more (+${moreCnt})`}</button>`:''}</div>
+   ${tbl(['Student','Last Login','Device / Mode','Status'],shown.map(r=>`<tr>
     <td><a href="#" data-o="${r.u}" style="color:var(--accent-ink);font-weight:600">${esc(r.n)}</a>${r.em?`<div class="mut" style="font-size:11px">${esc(r.em)}</div>`:''}</td>
     <td><b>${agoTxt(r.ts)}</b><div class="mut" style="font-size:11px">${new Date(r.ts).toLocaleString([],{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})}</div></td>
     <td>${esc(r.ai.device||'—')} · ${esc(r.ai.tracked?(r.ai.installed?'App':'Web'):'—')}</td>
@@ -860,6 +873,7 @@ function patchLiveUi(){
   box.innerHTML=ovLiveHtml();
   box.querySelectorAll('[data-o]').forEach(a=>a.onclick=e=>{e.preventDefault();S.open=a.dataset.o;render();scrollTo(0,0)});
   if($('#ovOnNudge'))$('#ovOnNudge').onclick=()=>sendNotice(browsingOnlineList().map(p=>p.uid));
+  if($('#ovRecMore'))$('#ovRecMore').onclick=()=>{S.recMore=!S.recMore;patchLiveUi()};
   const oc=document.getElementById('ovOnChip'),sc=document.getElementById('ovStChip');
   if(oc)oc.innerHTML=`<i class="on-dot" style="margin-right:6px"></i>${browsingOnlineList().length} online (browsing)`;
   if(sc)sc.textContent=`⏱ ${studyingList().length} studying now`;
@@ -929,6 +943,7 @@ function overview(v){const all=Object.entries(S.users).map(([u,d])=>({u,d,n:nm(u
  if($('#ovNudge'))$('#ovNudge').onclick=()=>sendNotice(needHelp.map(r=>r.u));
  if($('#ovInstNudge'))$('#ovInstNudge').onclick=()=>sendNotice(brList.map(r=>r.u));
  if($('#ovOnNudge'))$('#ovOnNudge').onclick=()=>sendNotice(browsingOnlineList().map(p=>p.uid));
+  if($('#ovRecMore'))$('#ovRecMore').onclick=()=>{S.recMore=!S.recMore;patchLiveUi()};
  $('#ovBak').onclick=exportFullBackupJson;
  $('#ovCmp').onclick=openCompareModal;
  v.querySelectorAll('[data-fixlb]').forEach(b=>b.onclick=async()=>{const[uid,mins]=b.dataset.fixlb.split(':');try{await db.collection('leaderboard').doc(uid).update({weekMinutes:+mins||0,week:weekStart(),updated:Date.now(),adminEdited:false});await load();toast('Leaderboard fixed to verified mins');render()}catch(e){toast('Failed: '+e.message)}})}
