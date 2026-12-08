@@ -836,7 +836,24 @@ function ovLiveHtml(){const on=browsingOnlineList(),st=studyingList();
   <div class="row" style="margin-bottom:10px"><h3 class="sp" style="margin:0">⏱ Studying right now (Timer running)<small>${st.length} studying</small></h3></div>
   ${tbl(['Student','Timer Mode','Device / Mode','Last ping'],st.map(p=>{const d=S.users[p.uid];return `<tr><td>${d?`<a href="#" data-o="${p.uid}" style="color:var(--accent-ink);font-weight:600">${esc(nm(p.uid,d))}</a>`:esc(p.name||p.uid?.slice(0,8)||'—')}</td><td><span class="badge g">${esc(p.timerMode||'Timer')}</span></td><td>${esc(p.device||'—')} · ${esc(p.mode||'—')}</td><td class="mut">${agoTxt(p.lastPing)}</td></tr>`}))}
  </div>`}
-function studentLiveBadgeHtml(u,s){const[l,c]=stState(s);return isStudyingNow(u)?'<span class="on-pill"><i class="on-dot"></i>⏱ Studying</span>':isOnlineNow(u)?'<span class="on-pill"><i class="on-dot"></i>Online</span>':`<span class="badge ${c}">${l}</span>`}
+function studentLiveBadgeHtml(u,s){const[l,c]=stState(s);return isStudyingNow(u)?'<span class="on-pill"><i class="on-dot"></i>⏱ Studying</span>':isOnlineNow(u)?'<span class="on-pill"><i class="on-dot"></i>Online</span>':`<span class="badge ${c}">${l}</span>
+ ${(()=>{
+  const onSet=new Set(on.map(p=>p.uid));
+  const rec=Object.entries(S.users).map(([u,d])=>{
+   const pr=S.presence[u]||{}, ai=appInst(d);
+   const ts=Math.max(Number(pr.lastPing)||0,Number(pr.lastSeen)||0,Number(ai.lastOpened)||0,Number(d.updatedAt)||0);
+   return {u,d,n:nm(u,d),em:emOf(d)||'',ai,ts,online:onSet.has(u)};
+  }).filter(x=>x.ts>0).sort((a,b)=>b.ts-a.ts).slice(0,15);
+  return `<div class="card">
+   <div class="row" style="margin-bottom:10px"><h3 class="sp" style="margin:0">🕒 Recent Login Students<small>Latest ${rec.length} active</small></h3></div>
+   ${tbl(['Student','Last Login','Device / Mode','Status'],rec.map(r=>`<tr>
+    <td><a href="#" data-o="${r.u}" style="color:var(--accent-ink);font-weight:600">${esc(r.n)}</a>${r.em?`<div class="mut" style="font-size:11px">${esc(r.em)}</div>`:''}</td>
+    <td><b>${agoTxt(r.ts)}</b><div class="mut" style="font-size:11px">${new Date(r.ts).toLocaleString([],{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})}</div></td>
+    <td>${esc(r.ai.device||'—')} · ${r.ai.tracked?(r.ai.installed?'App':'Web'):'—'}</td>
+    <td>${r.online?'<span class="badge g">● Online</span>':'<span class="badge">Offline</span>'}</td>
+   </tr>`))}
+  </div>`;
+ })()}`}
 function patchLiveUi(){
  const box=document.getElementById('ovLiveBox');
  if(box&&S.tab==='overview'&&!S.open){
