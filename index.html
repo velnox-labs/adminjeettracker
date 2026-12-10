@@ -474,9 +474,6 @@ function openFormattedPdf({title,subtitle,badgeNum,badgeLbl,kpis,bodyHtml,orient
  ${kpiHtml}
  ${bodyHtml}
  <script>setTimeout(()=>window.print(),300)<\/script>
-<div id="admClsOverlay" style="display:none;position:fixed;inset:0;z-index:9999;background:#1a1f2c;">
- <iframe id="admClsFrame" src="about:blank" style="width:100%;height:100%;border:none;display:block;" allow="fullscreen"></iframe>
-</div>
 </body></html>`);w.document.close();
 }
 
@@ -1246,7 +1243,7 @@ async function syncStudentToClassroomMember(classId,uid){
  let photo='';
  const rawUrl=photoUrlOf(d);
  if(rawUrl)photo=await admShrinkPhotoUrl(rawUrl);
- const payload={uid,name:nm(uid,d),studying:st,timerStart:st?(Number(pr.timerStart)||Date.now()):0,timerMode:st?(pr.timerMode||'Timer'):'',todayMins:Math.round(s.td||0),live:st?Date.now():0,updated:Date.now()};
+ const payload={uid,name:nm(uid,d),weekMinutes:Math.round(s.wk||0),studying:st,timerStart:st?(Number(pr.timerStart)||Date.now()):0,timerMode:st?(pr.timerMode||'Timer'):'',todayMins:Math.round(s.td||0),live:st?Date.now():0,updated:Date.now()};
  if(photo)payload.photo=photo;
  await db.collection('groups').doc(classId).collection('members').doc(uid).set(payload,{merge:true});
 }
@@ -2236,4 +2233,8 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();admDip=e;$(
 window.addEventListener('appinstalled',()=>{admDip=null;$('#instAdm').hidden=true;toast('Admin App installed!')});
 $('#instAdm').onclick=async()=>{if(admDip){const ev=admDip;admDip=null;ev.prompt();await ev.userChoice;return}
  if(isAdmIos)toast('Tap Share → Add to Home Screen to install Admin App');else toast('Use browser menu → Install App')};
-</script></body></html>
+</script>
+<div id="admClsOverlay" style="display:none;position:fixed;inset:0;z-index:9999;background:#1a1f2c;">
+ <iframe id="admClsFrame" src="about:blank" style="width:100%;height:100%;border:none;display:block;" allow="fullscreen"></iframe>
+</div>
+</body></html>
