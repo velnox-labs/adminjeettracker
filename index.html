@@ -1280,8 +1280,9 @@ function openAdmClassroomPreview(cid){
  if(!fr.dataset.loaded){fr.src='classroom.html';fr.dataset.loaded='1'}else pushAdmClassroomPreview();
 }
 function closeAdmClassroomPreview(){
- const ov=document.getElementById('admClsOverlay');
+ const ov=document.getElementById('admClsOverlay'),fr=document.getElementById('admClsFrame');
  if(ov)ov.style.display='none';
+ if(fr){fr.src='about:blank';delete fr.dataset.loaded}
  window._admClsPreviewId=null;
 }
 window.addEventListener('message',ev=>{
